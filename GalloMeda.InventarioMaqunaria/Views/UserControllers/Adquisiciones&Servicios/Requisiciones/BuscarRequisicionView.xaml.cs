@@ -12,7 +12,6 @@ namespace Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.Requi
         {
             InitializeComponent();
 
-            // Resolvemos el ViewModel de forma segura a través del contenedor global de dependencias
             using (var scope = App.ServiceProvider.CreateScope())
             {
                 var viewModel = scope.ServiceProvider.GetRequiredService<BuscarRequisicionesViewModel>();

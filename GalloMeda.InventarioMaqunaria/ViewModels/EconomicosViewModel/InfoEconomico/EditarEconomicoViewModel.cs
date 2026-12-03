@@ -137,7 +137,6 @@ namespace Inventario.Desktop.ViewModels.EconomicosViewModel.InfoEconomico
 
             if (economico != null)
             {
-                // Limpieza de cadenas
                 if (!string.IsNullOrEmpty(economico.IdGrupo))
                 {
                     economico.IdGrupo = economico.IdGrupo.Trim();
@@ -152,16 +151,13 @@ namespace Inventario.Desktop.ViewModels.EconomicosViewModel.InfoEconomico
 
                 if (!string.IsNullOrEmpty(economico.IdGrupo))
                 {
-                    // 1. Intenta buscar primero por clave/IdGrupo exacto
                     var grupoEncontrado = Grupos.FirstOrDefault(g => g.IdGrupo.Equals(economico.IdGrupo, StringComparison.OrdinalIgnoreCase));
 
-                    // 2. Si no lo encuentra por clave (como pasa con 'adb'), busca por coincidencia en DescripcionGrupo
                     if (grupoEncontrado == null)
                     {
                         grupoEncontrado = Grupos.FirstOrDefault(g => g.DescripcionGrupo.Contains(economico.IdGrupo, StringComparison.OrdinalIgnoreCase));
                     }
 
-                    // Asigna el grupo encontrado en el catálogo para seleccionar el elemento en la UI
                     if (grupoEncontrado != null)
                     {
                         GrupoSeleccionado = grupoEncontrado;

@@ -1,0 +1,106 @@
+﻿<Window x:Class="Inventario.Desktop.Views.BuscarMaterialWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Seleccionar Material" Height="500" Width="740"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="230"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Barra de búsqueda -->
+        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,15,10">
+            <TextBlock Text="Buscar material (Código o Descripción):" FontWeight="SemiBold" Margin="0,0,0,5"/>
+            <TextBox Text="{Binding FiltroTexto, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" VerticalContentAlignment="Center" Padding="5"/>
+        </StackPanel>
+
+        <!-- Encabezado panel lateral -->
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="Agregar Material:" 
+                   FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="10,0,10,15"/>
+
+        <!-- Tabla de catálogo -->
+        <DataGrid Grid.Row="1" Grid.Column="0" Margin="0,0,15,0"
+                  ItemsSource="{Binding MaterialesFiltrados}"
+                  SelectedItem="{Binding MaterialSeleccionado}"
+                  AutoGenerateColumns="False" 
+                  IsReadOnly="True" 
+                  SelectionMode="Single"
+                  MouseDoubleClick="DataGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="NoParte" Binding="{Binding NoParte}" Width="120"/>
+                <DataGridTextColumn Header="Descripción" Binding="{Binding DescripcionCorta}" Width="*"/>
+                <DataGridTextColumn Header="Unidad" Binding="{Binding UnidadMedida}" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Formulario lateral con scroll vertical -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1" 
+                      VerticalScrollBarVisibility="Auto" 
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="10,0,10,0">
+            <StackPanel>
+                <TextBlock Text="No. Parte" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <TextBox Text="{Binding NoParteNew, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" VerticalContentAlignment="Center" Padding="5"/>
+
+                <TextBlock Text="Descripcion Corta" FontWeight="SemiBold" Margin="0,10,0,5"/>
+                <TextBox Text="{Binding DescripcionCortaNew, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" VerticalContentAlignment="Center" Padding="5"/>
+
+                <TextBlock Text="Descripcion Larga" FontWeight="SemiBold" Margin="0,10,0,5"/>
+                <TextBox Text="{Binding DescripcionLargaNew, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" VerticalContentAlignment="Center" Padding="5"/>
+
+                <TextBlock Text="Unidad Medida" FontWeight="SemiBold" Margin="0,10,0,5"/>
+                <ComboBox ItemsSource="{Binding UnidadesMedida}"
+                          SelectedItem="{Binding UnidadMedidaNew, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Height="30" Margin="0,0,0,6"/>
+
+                <TextBlock Text="Clasificacion:" FontWeight="SemiBold" Margin="0,4,0,6"/>
+                <ComboBox ItemsSource="{Binding Clasificaciones}"
+                          DisplayMemberPath="Descripcion"
+                          SelectedValuePath="IdClasificacion"
+                          SelectedValue="{Binding ClasificacionNew, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Height="30" Margin="0,0,0,12"/>
+
+                <TextBlock Text="SubClasificacion:" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding SubClasificaciones}"
+                          DisplayMemberPath="Descripcion"
+                          SelectedValuePath="IdSubclasificacion"
+                          SelectedValue="{Binding SubclasificacionNew, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Height="30" Margin="0,0,0,12"/>
+
+                <TextBlock Text="Grupo:" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Grupos}"
+                          DisplayMemberPath="DescripcionGrupo"
+                          SelectedValuePath="IdGrupo"
+                          SelectedValue="{Binding GrupoNew, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          Height="30" Margin="0,0,0,12"/>
+
+                <TextBlock Text="Detalles:" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding DetallesNew, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" VerticalContentAlignment="Center" Padding="5" Margin="0,0,0,16"/>
+
+                <Button Content="Registrar Material" 
+                        Command="{Binding RegistrarMaterialCommand}" 
+                        Height="36"
+                        HorizontalAlignment="Stretch"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Botones de acción -->
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" 
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="Seleccionar" Width="100" Height="30" Margin="0,0,10,0" 
+                    Click="BtnSeleccionar_Click" IsDefault="True"/>
+            <Button Content="Cancelar" Width="100" Height="30" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

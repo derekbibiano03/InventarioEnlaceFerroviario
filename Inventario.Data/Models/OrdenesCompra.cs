@@ -10,16 +10,21 @@ public partial class OrdenesCompra
     public string? IdRequisicion { get; set; }
 
     public int? IdUbicacion { get; set; }
+    public string? Ubicacion { get; set; }
+
 
     public int? IdProveedor { get; set; }
+    public string? Proveedor { get; set; }
 
     public string? Empresa { get; set; }
 
     public string? NoCotizacion { get; set; }
 
-    public string? LugarEntrega { get; set; }
-
     public string? ArchivoOrdenCompra { get; set; }
+
+    public int? Consecutivo { get; set; }
+
+    public virtual ICollection<AdquisicionesDetalle> AdquisicionesDetalles { get; set; } = new List<AdquisicionesDetalle>();
 
     public virtual CatalogoProveedore? IdProveedorNavigation { get; set; }
 

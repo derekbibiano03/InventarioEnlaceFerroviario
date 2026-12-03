@@ -198,8 +198,6 @@ namespace Inventario.Desktop.ViewModels.EconomicosViewModel.InfoEconomico
 
             CargarEconomicos();
         }
-
-        // Método de filtrado real que remueve físicamente de la vista los items no coincidentes
         private void FiltrarListaCheckboxes(ObservableCollection<OpcionFiltroCheckbox> coleccion, string textoBusqueda)
         {
             ICollectionView vista = CollectionViewSource.GetDefaultView(coleccion);

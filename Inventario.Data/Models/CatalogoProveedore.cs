@@ -34,4 +34,6 @@ public partial class CatalogoProveedore
     public string? Constancia { get; set; }
 
     public virtual ICollection<OrdenesCompra> OrdenesCompras { get; set; } = new List<OrdenesCompra>();
+
+    public virtual ICollection<ProveedorMaterial> ProveedorMaterials { get; set; } = new List<ProveedorMaterial>();
 }

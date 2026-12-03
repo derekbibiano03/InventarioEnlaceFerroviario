@@ -11,9 +11,14 @@ namespace Inventario.Data.Models
 
         private int _partida;
         public int Partida { get => _partida; set { _partida = value; OnPropertyChanged(); } }
+        private int _idMaterial;
+        public int IdMaterial { get => _idMaterial; set { _idMaterial = value; OnPropertyChanged(); } }
 
         private decimal _cantidad;
         public decimal Cantidad { get => _cantidad; set { _cantidad = value; OnPropertyChanged(); } }
+
+        private decimal _precioUnitario;
+        public decimal PrecioUnitario { get => _precioUnitario; set { _precioUnitario = value; OnPropertyChanged(); } }
 
         private string? _unidad;
         public string? Unidad { get => _unidad; set { _unidad = value; OnPropertyChanged(); } }

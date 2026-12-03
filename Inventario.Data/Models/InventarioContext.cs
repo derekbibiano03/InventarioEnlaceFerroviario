@@ -19,6 +19,8 @@ public partial class InventarioContext : DbContext
 
     public virtual DbSet<Adquisicione> Adquisiciones { get; set; }
 
+    public virtual DbSet<AdquisicionesDetalle> AdquisicionesDetalles { get; set; }
+
     public virtual DbSet<CatalogoArchivo> CatalogoArchivos { get; set; }
 
     public virtual DbSet<CatalogoClasificacione> CatalogoClasificaciones { get; set; }
@@ -71,6 +73,8 @@ public partial class InventarioContext : DbContext
 
     public virtual DbSet<OrdenesCompra> OrdenesCompras { get; set; }
 
+    public virtual DbSet<ProveedorMaterial> ProveedorMaterials { get; set; }
+
     public virtual DbSet<Requisicione> Requisiciones { get; set; }
 
     public virtual DbSet<ResguardosArchivo> ResguardosArchivos { get; set; }
@@ -111,7 +115,7 @@ public partial class InventarioContext : DbContext
                 .HasNoKey()
                 .ToTable("adquisiciones");
 
-            entity.HasIndex(e => e.IdMaterial, "fk_material_adquisicion");
+            entity.HasIndex(e => e.IdMaterial, "idx_material_adquisiciones");
 
             entity.Property(e => e.Cantidad)
                 .HasPrecision(10)
@@ -120,9 +124,6 @@ public partial class InventarioContext : DbContext
                 .HasColumnType("text")
                 .HasColumnName("id_adquisicion");
             entity.Property(e => e.IdMaterial).HasColumnName("id_material");
-            entity.Property(e => e.NoParte)
-                .HasColumnType("text")
-                .HasColumnName("no_parte");
             entity.Property(e => e.PrecioUnitario)
                 .HasPrecision(10)
                 .HasColumnName("precio_unitario");
@@ -130,6 +131,38 @@ public partial class InventarioContext : DbContext
             entity.HasOne(d => d.IdMaterialNavigation).WithMany()
                 .HasForeignKey(d => d.IdMaterial)
                 .HasConstraintName("fk_material_adquisicion");
+        });
+
+        modelBuilder.Entity<AdquisicionesDetalle>(entity =>
+        {
+            entity.HasKey(e => e.IdDetalleAdquisicion).HasName("PRIMARY");
+
+            entity.ToTable("adquisiciones_detalles");
+
+            entity.HasIndex(e => e.IdMaterial, "fk_material_adquisicion");
+
+            entity.HasIndex(e => e.IdOrdenCompra, "fk_orden_compra_adquisicion");
+
+            entity.Property(e => e.IdDetalleAdquisicion).HasColumnName("id_detalle_adquisicion");
+            entity.Property(e => e.Cantidad)
+                .HasPrecision(12, 3)
+                .HasColumnName("cantidad");
+            entity.Property(e => e.IdMaterial).HasColumnName("Id_material");
+            entity.Property(e => e.IdOrdenCompra)
+                .HasMaxLength(100)
+                .HasColumnName("id_orden_compra")
+                .UseCollation("utf8mb4_general_ci");
+            entity.Property(e => e.Precio)
+                .HasPrecision(12, 2)
+                .HasColumnName("precio");
+
+            entity.HasOne(d => d.IdMaterialNavigation).WithMany(p => p.AdquisicionesDetalles)
+                .HasForeignKey(d => d.IdMaterial)
+                .HasConstraintName("fk_material_detalle_adquisicion");
+
+            entity.HasOne(d => d.IdOrdenCompraNavigation).WithMany(p => p.AdquisicionesDetalles)
+                .HasForeignKey(d => d.IdOrdenCompra)
+                .HasConstraintName("fk_orden_compra_adquisicion");
         });
 
         modelBuilder.Entity<CatalogoArchivo>(entity =>
@@ -398,8 +431,6 @@ public partial class InventarioContext : DbContext
 
             entity.HasIndex(e => e.IdGrupo, "fk_material_grupo_maquina");
 
-            entity.HasIndex(e => e.Marca, "fk_material_marca");
-
             entity.HasIndex(e => e.IdSubclasificacion, "fk_material_subclasificacion");
 
             entity.Property(e => e.IdMaterial).HasColumnName("Id_material");
@@ -438,10 +469,6 @@ public partial class InventarioContext : DbContext
             entity.HasOne(d => d.IdSubclasificacionNavigation).WithMany(p => p.CatalogoMateriales)
                 .HasForeignKey(d => d.IdSubclasificacion)
                 .HasConstraintName("fk_material_subclasificacion");
-
-            entity.HasOne(d => d.MarcaNavigation).WithMany(p => p.CatalogoMateriales)
-                .HasForeignKey(d => d.Marca)
-                .HasConstraintName("fk_material_marca");
         });
 
         modelBuilder.Entity<CatalogoMovimientosEconomico>(entity =>
@@ -590,21 +617,12 @@ public partial class InventarioContext : DbContext
 
             entity.ToTable("catalogo_subclasificaciones");
 
-            entity.HasIndex(e => e.IdClasificacion, "fk_clasificacion_subclasificacion");
-
             entity.Property(e => e.IdSubclasificacion)
                 .HasMaxLength(4)
                 .HasColumnName("id_subclasificacion");
             entity.Property(e => e.Descripcion)
                 .HasColumnType("text")
                 .HasColumnName("descripcion");
-            entity.Property(e => e.IdClasificacion)
-                .HasMaxLength(4)
-                .HasColumnName("id_clasificacion");
-
-            entity.HasOne(d => d.IdClasificacionNavigation).WithMany(p => p.CatalogoSubclasificaciones)
-                .HasForeignKey(d => d.IdClasificacion)
-                .HasConstraintName("fk_clasificacion_subclasificacion");
         });
 
         modelBuilder.Entity<CatalogoTiposCombustible>(entity =>
@@ -897,13 +915,18 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.Anotaciones)
                 .HasColumnType("text")
                 .HasColumnName("anotaciones");
+            entity.Property(e => e.Cabezales).HasColumnName("cabezales");
             entity.Property(e => e.Costos)
                 .HasPrecision(10)
                 .HasColumnName("costos");
+            entity.Property(e => e.DetalleCambio)
+                .HasColumnType("text")
+                .HasColumnName("detalle_cambio");
             entity.Property(e => e.FechaMantenimiento).HasColumnName("fecha_mantenimiento");
             entity.Property(e => e.Horaskilometrosreales)
                 .HasColumnType("text")
                 .HasColumnName("horaskilometrosreales");
+            entity.Property(e => e.Horometrocabezal).HasColumnName("horometrocabezal");
             entity.Property(e => e.IdGrupo)
                 .HasMaxLength(10)
                 .HasColumnName("id_grupo");
@@ -914,6 +937,9 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.TipoMantenimiento)
                 .HasMaxLength(50)
                 .HasColumnName("tipo_mantenimiento");
+            entity.Property(e => e.TipoVia)
+                .HasColumnType("text")
+                .HasColumnName("tipo_via");
             entity.Property(e => e.UbicacionRealizacion).HasColumnName("ubicacion_realizacion");
 
             entity.HasOne(d => d.IdGrupoNavigation).WithMany(p => p.HistorialServicios)
@@ -979,6 +1005,7 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.ArchivoOrdenCompra)
                 .HasColumnType("text")
                 .HasColumnName("archivo_orden_compra");
+            entity.Property(e => e.Consecutivo).HasColumnName("consecutivo");
             entity.Property(e => e.Empresa)
                 .HasMaxLength(5)
                 .HasColumnName("empresa");
@@ -987,9 +1014,6 @@ public partial class InventarioContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("id_requisicion");
             entity.Property(e => e.IdUbicacion).HasColumnName("id_ubicacion");
-            entity.Property(e => e.LugarEntrega)
-                .HasColumnType("text")
-                .HasColumnName("lugar_entrega");
             entity.Property(e => e.NoCotizacion)
                 .HasColumnType("text")
                 .HasColumnName("no_cotizacion");
@@ -1005,6 +1029,29 @@ public partial class InventarioContext : DbContext
             entity.HasOne(d => d.IdUbicacionNavigation).WithMany(p => p.OrdenesCompras)
                 .HasForeignKey(d => d.IdUbicacion)
                 .HasConstraintName("fk_ubicacion_orden_compra");
+        });
+
+        modelBuilder.Entity<ProveedorMaterial>(entity =>
+        {
+            entity.HasKey(e => e.IdProveedorMaterial).HasName("PRIMARY");
+
+            entity.ToTable("proveedor_material");
+
+            entity.HasIndex(e => e.IdMaterial, "fk_material_proveedor");
+
+            entity.HasIndex(e => e.IdProveedor, "fk_proveedor_material");
+
+            entity.Property(e => e.IdProveedorMaterial).HasColumnName("id_proveedor_material");
+            entity.Property(e => e.IdMaterial).HasColumnName("id_material");
+            entity.Property(e => e.IdProveedor).HasColumnName("id_proveedor");
+
+            entity.HasOne(d => d.IdMaterialNavigation).WithMany(p => p.ProveedorMaterials)
+                .HasForeignKey(d => d.IdMaterial)
+                .HasConstraintName("fk_material_proveedor");
+
+            entity.HasOne(d => d.IdProveedorNavigation).WithMany(p => p.ProveedorMaterials)
+                .HasForeignKey(d => d.IdProveedor)
+                .HasConstraintName("fk_proveedor_material");
         });
 
         modelBuilder.Entity<Requisicione>(entity =>

@@ -5,13 +5,8 @@ using Inventario.Desktop.ViewModels.EconomicosViewModel.Servicios;
 using Microsoft.Extensions.Configuration;
 using System.Windows.Controls;
 using Inventario.Core.DTOs;
-using Inventario.Core.Services;
-using Inventario.Core.Services.Adq_Serv.AdquisicionService;
-using Inventario.Desktop.ViewModels.AdqServ;
-using Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra;
-using Microsoft.Extensions.Configuration;
+
 using Microsoft.Extensions.Options;
-using System.Windows.Controls;
 
 namespace Inventario.Desktop.Views.UserControllers.Economicos
 {

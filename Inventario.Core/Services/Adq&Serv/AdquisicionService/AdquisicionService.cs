@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net;
 
@@ -14,24 +15,125 @@ namespace Inventario.Core.Services.Adq_Serv.AdquisicionService
 {
     public class AdquisicionService
     {
-        private readonly IServiceScopeFactory _scopeFactory; // 👈 Fábrica segura de ámbitos
-        private readonly EmailService _emailService;
+        private readonly IServiceScopeFactory _scopeFactory;
         private DateTime _fechaActual = DateTime.Now;
         private readonly string _hostFtp;
         private readonly string _usuarioFtp;
         private readonly string _contrasenaFtp;
         private readonly string _directorioRemotoRequisiciones;
 
-        public AdquisicionService(IServiceScopeFactory scopeFactory, EmailService emailService, IOptions<FtpSettings> ftpSettings)
+        public AdquisicionService(IServiceScopeFactory scopeFactory, IOptions<FtpSettings> ftpSettings)
         {
             _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
-            _emailService = emailService;
 
             var settings = ftpSettings.Value;
             _hostFtp = settings.Host;
             _usuarioFtp = settings.Usuario;
+            _usuarioFtp = settings.Usuario;
             _contrasenaFtp = settings.Contrasena;
             _directorioRemotoRequisiciones = settings.DirectorioRemotoRequisiciones;
+        }
+
+        public string DescargarArchivoExcelTemporal(string nombreArchivoRemoto)
+        {
+            if (string.IsNullOrWhiteSpace(nombreArchivoRemoto))
+                throw new ArgumentException("El nombre del archivo remoto es nulo o está vacío.", nameof(nombreArchivoRemoto));
+
+            string archivoLimpio = nombreArchivoRemoto.Replace("\\", "/").TrimStart('/');
+            string directorioLimpio = _directorioRemotoRequisiciones.TrimEnd('/');
+            string urlRemota = $"{_hostFtp.TrimEnd('/')}/{directorioLimpio}/{archivoLimpio}";
+            string soloNombreArchivo = Path.GetFileName(archivoLimpio);
+            string rutaLocalTemporal = Path.Combine(Path.GetTempPath(), soloNombreArchivo);
+
+            using var client = new WebClient();
+            client.Credentials = new NetworkCredential(_usuarioFtp, _contrasenaFtp);
+            client.DownloadFile(urlRemota, rutaLocalTemporal);
+
+            return rutaLocalTemporal;
+        }
+
+        public async Task<string> DescargarArchivoExcelTemporalAsync(string nombreArchivoRemoto)
+        {
+            if (string.IsNullOrWhiteSpace(nombreArchivoRemoto))
+                throw new ArgumentException("El nombre del archivo remoto es nulo o está vacío.", nameof(nombreArchivoRemoto));
+
+            string archivoLimpio = nombreArchivoRemoto.Replace("\\", "/").TrimStart('/');
+            string directorioLimpio = _directorioRemotoRequisiciones.TrimEnd('/');
+            string urlRemota = $"{_hostFtp.TrimEnd('/')}/{directorioLimpio}/{archivoLimpio}";
+            string soloNombreArchivo = Path.GetFileName(archivoLimpio);
+            string rutaLocalTemporal = Path.Combine(Path.GetTempPath(), soloNombreArchivo);
+
+            using var client = new WebClient();
+            client.Credentials = new NetworkCredential(_usuarioFtp, _contrasenaFtp);
+            await client.DownloadFileTaskAsync(new Uri(urlRemota), rutaLocalTemporal);
+
+            return rutaLocalTemporal;
+        }
+
+        public List<DetalleRequisicion> LeerConceptosDesdeExcel(string rutaArchivoExcel)
+        {
+            var conceptos = new List<DetalleRequisicion>();
+
+            if (string.IsNullOrWhiteSpace(rutaArchivoExcel) || !File.Exists(rutaArchivoExcel))
+                return conceptos;
+
+            using var stream = new FileStream(rutaArchivoExcel, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var workbook = new XLWorkbook(stream);
+            var hoja = workbook.Worksheets.First();
+
+            int filaEncabezado = -1;
+            int ultimaFila = hoja.LastRowUsed()?.RowNumber() ?? 0;
+
+            for (int fila = 1; fila <= ultimaFila; fila++)
+            {
+                string col1 = hoja.Cell(fila, 1).GetString().Trim();
+                string col2 = hoja.Cell(fila, 2).GetString().Trim();
+                string col4 = hoja.Cell(fila, 4).GetString().Trim();
+                string col5 = hoja.Cell(fila, 5).GetString().Trim();
+
+                if (col1.Equals("Partida", StringComparison.OrdinalIgnoreCase) &&
+                    col4.IndexOf("Descripc", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                    col2.StartsWith("Cantidad", StringComparison.OrdinalIgnoreCase) &&
+                    col5.StartsWith("No. Parte", StringComparison.OrdinalIgnoreCase))
+                {
+                    filaEncabezado = fila;
+                    break;
+                }
+            }
+
+            if (filaEncabezado == -1)
+                return conceptos;
+
+            for (int fila = filaEncabezado + 1; fila <= ultimaFila; fila++)
+            {
+                string partidaTexto = hoja.Cell(fila, 1).GetString().Trim();
+                string cantidadTexto = hoja.Cell(fila, 2).GetString().Trim();
+                string unidad = hoja.Cell(fila, 3).GetString().Trim();
+                string descripcion = hoja.Cell(fila, 4).GetString().Trim();
+                string noParte = hoja.Cell(fila, 5).GetString().Trim();
+
+                if (string.IsNullOrWhiteSpace(partidaTexto) && string.IsNullOrWhiteSpace(descripcion))
+                    break;
+
+                int.TryParse(partidaTexto, out int partida);
+                if (partida <= 0)
+                    partida = conceptos.Count + 1;
+
+                decimal.TryParse(cantidadTexto, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal cantidad);
+                if (cantidad == 0 && !string.IsNullOrWhiteSpace(cantidadTexto))
+                    decimal.TryParse(cantidadTexto, NumberStyles.Any, CultureInfo.CurrentCulture, out cantidad);
+
+                conceptos.Add(new DetalleRequisicion
+                {
+                    Partida = partida,
+                    Cantidad = cantidad,
+                    Unidad = unidad,
+                    Descripcion = descripcion,
+                    NoPartida = noParte
+                });
+            }
+
+            return conceptos;
         }
 
         public async Task<string> AutorizarYDescargarArchivoAsync(string idRequisicion, string nombreArchivoRemoto, string firmaPath)
@@ -84,8 +186,6 @@ namespace Inventario.Core.Services.Adq_Serv.AdquisicionService
                 }
 
                 SubirArchivoPorFtp(rutaLocalTemporal, nombreArchivoRemoto);
-
-                // Uso de scope temporal para evitar contexto disposed
                 using (var scope = _scopeFactory.CreateScope())
                 {
                     var context = scope.ServiceProvider.GetRequiredService<InventarioContext>();
@@ -247,6 +347,19 @@ namespace Inventario.Core.Services.Adq_Serv.AdquisicionService
             catch (Exception ex)
             {
                 throw new Exception($"Error al liquidar la requisición: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<string?> ObtenerEconomicoAsync(string idRequisicion)
+        {
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<InventarioContext>();
+                return await context.Requisiciones
+                    .AsNoTracking()
+                    .Where(r => r.IdRequisicion == idRequisicion)
+                    .Select(r => r.IdEconomico)
+                    .FirstOrDefaultAsync();
             }
         }
 

@@ -316,48 +316,47 @@ ToolTip="Buscar..." Margin="0,0,0,5"/>
                         Command="{Binding DataContext.VerExcelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
                         Margin="5"/>
 
-                                <Button Content="Liquidar" 
-        Command="{Binding DataContext.GenerarOCCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
-        Margin="5">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Style.Triggers>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <!-- 1. El estatus debe ser el correcto -->
-                                                        <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
+                                <!-- 
+                                
+                                                        <Button Content="Liquidar" 
+Command="{Binding DataContext.GenerarOCCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
+Margin="5">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
+                                                <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" Value="Visible"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
 
-                                                        <!-- 2. El rol del usuario pasa por tu RolToVisibilityConverter -->
-                                                        <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" Value="Visible"/>
-                                                    </MultiDataTrigger.Conditions>
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </MultiDataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-
-                                <Button Content="Liquidar en Procesos" 
-        Command="{Binding DataContext.LiquidarProcesoCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
-        Margin="5">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Style.Triggers>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <!-- 1. Validar el estatus requerido -->
-                                                        <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
-                                                        <!-- 2. Validar el rol del usuario usando el convertidor -->
-                                                        <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=4}" Value="Visible"/>
-                                                    </MultiDataTrigger.Conditions>
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </MultiDataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
+                        <Button Content="Liquidar en Procesos" 
+Command="{Binding DataContext.LiquidarProcesoCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
+Margin="5">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
+                                                <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=4}" Value="Visible"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                                
+                                -->
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>

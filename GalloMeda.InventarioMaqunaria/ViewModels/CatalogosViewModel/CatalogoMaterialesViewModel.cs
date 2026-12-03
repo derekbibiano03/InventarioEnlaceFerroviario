@@ -1,13 +1,12 @@
-﻿using Inventario.Core.DTOs;
-using Inventario.Core.DTOs.Materiales;
+﻿using Inventario.Core.DTOs.Materiales;
 using Inventario.Core.Services.Catalogos;
 using Inventario.Data.Models;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -71,7 +70,6 @@ namespace Inventario.Desktop.ViewModels.CatalogosViewModel
             set { _busquedaDescripcion = value; OnPropertyChanged(); FiltrarListaCheckboxes(FiltroDescripcionesOpciones, _busquedaDescripcion); }
         }
 
-
         public string BusquedaNoParte
         {
             get => _busquedaNoParte;
@@ -97,38 +95,167 @@ namespace Inventario.Desktop.ViewModels.CatalogosViewModel
         }
 
         private readonly CatalogoMateriales _catalogoMaterialesService;
+        private readonly CatalogoGruposService _grupoService;
         private readonly InventarioContext _context;
 
-        public ObservableCollection<MaterialesDto> Materiales { get; set; } = new();
-        public ICollectionView VistaMateriales { get; set; }
+        public ObservableCollection<MaterialesDto> Materiales { get; } = new();
+        public ICollectionView VistaMateriales { get; }
 
-        public ObservableCollection<CatalogoGrupo> ListaGrupos { get; set; } = new();
-        public ObservableCollection<CatalogoClasificacione> ListaClasificaciones { get; set; } = new();
-        public ObservableCollection<CatalogoSubclasificacione> ListaSubclasificaciones { get; set; } = new();
+        private string _descripcionCorta = string.Empty;
+        public string DescripcionCorta
+        {
+            get => _descripcionCorta;
+            set { _descripcionCorta = value; OnPropertyChanged(); }
+        }
+
+        private string _descripcionLarga = string.Empty;
+        public string DescripcionLarga
+        {
+            get => _descripcionLarga;
+            set { _descripcionLarga = value; OnPropertyChanged(); }
+        }
+
+        private string _noParte = string.Empty;
+        public string NoParte
+        {
+            get => _noParte;
+            set { _noParte = value; OnPropertyChanged(); }
+        }
+
+        private string _grupo = string.Empty;
+        public string Grupo
+        {
+            get => _grupo;
+            set { _grupo = value; OnPropertyChanged(); }
+        }
+
+        private string _clasificacion = string.Empty;
+        public string Clasificacion
+        {
+            get => _clasificacion;
+            set { _clasificacion = value; OnPropertyChanged(); }
+        }
+
+        private string _subclasificacion = string.Empty;
+        public string Subclasificacion
+        {
+            get => _subclasificacion;
+            set { _subclasificacion = value; OnPropertyChanged(); }
+        }
+
+        private string _unidadMedida = string.Empty;
+        public string UnidadMedida
+        {
+            get => _unidadMedida;
+            set { _unidadMedida = value; OnPropertyChanged(); }
+        }
+
+        private string _detalles = string.Empty;
+        public string Detalles
+        {
+            get => _detalles;
+            set { _detalles = value; OnPropertyChanged(); }
+        }
+
+        public ObservableCollection<CatalogoGrupo> Grupos { get; } = new();
+        public ObservableCollection<CatalogoSubclasificacione> SubClasificaciones { get; } = new();
+        public ObservableCollection<CatalogoClasificacione> Clasificaciones { get; } = new();
+
+        public ICommand RegistrarMaterialCommand { get; }
 
         public CatalogoMaterialesViewModel()
         {
             _context = new InventarioContext();
+            _grupoService = new CatalogoGruposService(_context);
             _catalogoMaterialesService = new CatalogoMateriales(_context);
 
+            RegistrarMaterialCommand = new RelayCommand(EjecutarRegistrarMaterial);
             LimpiarFiltrosCommand = new RelayCommand(LimpiarFiltros);
-
-            CargarDatosIniciales();
 
             VistaMateriales = CollectionViewSource.GetDefaultView(Materiales);
             VistaMateriales.Filter = FiltroEjecucion;
 
-            RecalcularOpcionesFiltros();
+            CargarDatosIniciales();
+        }
+
+        private void LimpiarCamposRegistro()
+        {
+            DescripcionCorta = string.Empty;
+            DescripcionLarga = string.Empty;
+            NoParte = string.Empty;
+            Grupo = string.Empty;
+            Clasificacion = string.Empty;
+            Subclasificacion = string.Empty;
+            UnidadMedida = string.Empty;
+            Detalles = string.Empty;
+        }
+
+        private void EjecutarRegistrarMaterial()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(DescripcionCorta))
+                {
+                    throw new Exception("El campo 'Descripcion Corta' es obligatorio.");
+                }
+
+                if (string.IsNullOrWhiteSpace(DescripcionLarga))
+                {
+                    throw new Exception("El campo 'Descripcion Larga' es obligatorio.");
+                }
+
+                bool guardarRegistro = _catalogoMaterialesService.NuevoMaterial(
+                    DescripcionCorta.Trim(),
+                    DescripcionLarga.Trim(),
+                    NoParte.Trim(),
+                    Grupo.Trim(),
+                    Clasificacion.Trim(),
+                    Subclasificacion.Trim(),
+                    UnidadMedida.Trim(),
+                    Detalles.Trim());
+
+                if (guardarRegistro)
+                {
+                    MessageBox.Show("¡Material registrado exitosamente!", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                    LimpiarCamposRegistro();
+                    CargarDatosIniciales();
+                }
+            }
+            catch (Exception ex)
+            {
+                string mensajeError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                MessageBox.Show(mensajeError, "Error al Registrar", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         public void CargarDatosIniciales()
         {
-            ListaGrupos = new ObservableCollection<CatalogoGrupo>(_context.CatalogoGrupos.ToList());
-            ListaClasificaciones = new ObservableCollection<CatalogoClasificacione>(_context.CatalogoClasificaciones.ToList());
-            ListaSubclasificaciones = new ObservableCollection<CatalogoSubclasificacione>(_context.CatalogoSubclasificaciones.ToList());
+            Grupos.Clear();
+            foreach (var datou in _grupoService.ObtenerGrupos())
+            {
+                Grupos.Add(datou);
+            }
 
-            var datosmateriales = _catalogoMaterialesService.ObtenerMaterialInfo();
-            Materiales = new ObservableCollection<MaterialesDto>(datosmateriales);
+            SubClasificaciones.Clear();
+            foreach (var datoSC in _catalogoMaterialesService.ObtenerSubClasificaciones())
+            {
+                SubClasificaciones.Add(datoSC);
+            }
+
+            Clasificaciones.Clear();
+            foreach (var datoCl in _catalogoMaterialesService.ObtenerClasificaciones())
+            {
+                Clasificaciones.Add(datoCl);
+            }
+
+            Materiales.Clear();
+            foreach (var mat in _catalogoMaterialesService.ObtenerMaterialInfo())
+            {
+                Materiales.Add(mat);
+            }
+
+            VistaMateriales?.Refresh();
+            RecalcularOpcionesFiltros();
         }
 
         private void FiltrarListaCheckboxes(ObservableCollection<OpcionFiltroCheckbox> coleccion, string textoBusqueda)
@@ -215,7 +342,7 @@ namespace Inventario.Desktop.ViewModels.CatalogosViewModel
                 var clasificacionesAMostrar = _estadosClasificacion.Where(x => x.Value).Select(x => x.Key).Union(clasificacionesVisibles).Distinct();
                 foreach (var idC in clasificacionesAMostrar)
                 {
-                    var nombreC = ListaClasificaciones.FirstOrDefault(c => c.Descripcion == idC)?.Descripcion ?? "Sin clasificar";
+                    var nombreC = Clasificaciones.FirstOrDefault(c => c.Descripcion == idC)?.Descripcion ?? "Sin clasificar";
                     _estadosClasificacion.TryAdd(idC, false);
                     FiltroClasificacionesOpciones.Add(new OpcionFiltroCheckbox { IdString = idC, Nombre = nombreC, IsChecked = _estadosClasificacion[idC], AlCambiarSeleccion = () => NotificarCheckboxCambiado("CLASIFICACION", null, idC) });
                 }
@@ -229,7 +356,7 @@ namespace Inventario.Desktop.ViewModels.CatalogosViewModel
                 var subclasificacionesAMostrar = _estadosSubclasificacion.Where(x => x.Value).Select(x => x.Key).Union(subclasificacionesVisibles).Distinct();
                 foreach (var idS in subclasificacionesAMostrar)
                 {
-                    var nombreS = ListaSubclasificaciones.FirstOrDefault(s => s.Descripcion == idS)?.Descripcion ?? "Sin subclasificar";
+                    var nombreS = SubClasificaciones.FirstOrDefault(s => s.Descripcion == idS)?.Descripcion ?? "Sin subclasificar";
                     _estadosSubclasificacion.TryAdd(idS, false);
                     FiltroSubclasificacionesOpciones.Add(new OpcionFiltroCheckbox { IdString = idS, Nombre = nombreS, IsChecked = _estadosSubclasificacion[idS], AlCambiarSeleccion = () => NotificarCheckboxCambiado("SUBCLASIFICACION", null, idS) });
                 }
@@ -243,7 +370,7 @@ namespace Inventario.Desktop.ViewModels.CatalogosViewModel
                 var gruposAMostrar = _estadosGrupo.Where(x => x.Value).Select(x => x.Key).Union(gruposVisibles).Distinct();
                 foreach (var idG in gruposAMostrar)
                 {
-                    var nombreG = ListaGrupos.FirstOrDefault(g => g.DescripcionGrupo == idG)?.DescripcionGrupo ?? "Sin maquina relacionada";
+                    var nombreG = Grupos.FirstOrDefault(g => g.DescripcionGrupo == idG)?.DescripcionGrupo ?? "Sin maquina relacionada";
                     _estadosGrupo.TryAdd(idG, false);
                     FiltroGrupoOpciones.Add(new OpcionFiltroCheckbox { IdString = idG, Nombre = nombreG, IsChecked = _estadosGrupo[idG], AlCambiarSeleccion = () => NotificarCheckboxCambiado("GRUPO", null, idG) });
                 }

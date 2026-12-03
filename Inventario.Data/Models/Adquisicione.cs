@@ -13,7 +13,5 @@ public partial class Adquisicione
 
     public decimal? PrecioUnitario { get; set; }
 
-    public string? NoParte { get; set; }
-
     public virtual CatalogoMateriale? IdMaterialNavigation { get; set; }
 }

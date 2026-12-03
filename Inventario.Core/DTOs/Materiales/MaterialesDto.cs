@@ -9,8 +9,6 @@ namespace Inventario.Core.DTOs.Materiales
         public string DescripcionCorta { get; set; }
 
         public string DescripcionLarga { get; set; } 
-        
-        public string Marca { get; set; }
 
         public string NoParte { get; set; }
 

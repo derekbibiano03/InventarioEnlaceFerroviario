@@ -52,6 +52,38 @@ namespace Inventario.Core.Services.Economicos
             return nuevoRegistro;
         }
 
+        public HistorialServicio RegistrarServicioCabezal(int idUsuarioOperativo, HistorialServicio dto)
+        {
+            var economicoReal = _context.CatalogoEconomicos
+                .FirstOrDefault(e => e.IdEconomico == dto.NoEconomico);
+            var nuevoRegistro = new HistorialServicio
+            {
+                NoEconomico = dto.NoEconomico,
+                FechaMantenimiento = dto.FechaMantenimiento,
+                TipoMantenimiento = dto.TipoMantenimiento,
+                Anotaciones = dto.Anotaciones,
+                Horaskilometrosreales = dto.Horaskilometrosreales,
+                Costos = dto.Costos,
+                UbicacionRealizacion = dto.UbicacionRealizacion,
+                IdUsuario = dto.IdUsuario,
+                IdGrupo = economicoReal?.IdGrupo,
+                Cabezales = true,
+                Horometrocabezal = dto.Horometrocabezal,
+                TipoVia = dto.TipoVia,
+                DetalleCambio = dto.DetalleCambio
+            };
+
+            _context.HistorialServicios.Add(nuevoRegistro);
+            _context.SaveChanges();
+
+            int idServicio = nuevoRegistro.IdServicio;
+            _logsService.RegistrarServicioEquipo(idUsuarioOperativo, idServicio);
+
+            return nuevoRegistro;
+        }
+
+
+
         public void GuardarArchivosRelacionados(List<(CatalogoArchivo archivoCatalogado, ServicioArchivo relacionServicio)> archivosProcesados)
         {
             foreach (var item in archivosProcesados)
@@ -116,13 +148,43 @@ namespace Inventario.Core.Services.Economicos
         public List<HistorialServicio> ObtenerHistorial()
         {
             return _context.HistorialServicios
+                .Where (s => s.TipoMantenimiento != "CAMBIO DE CAGBEZALES / CALZADORES")
                 .Include(s => s.NoEconomicoNavigation)
-                .Include(h => h.IdUsuarioNavigation)      // <-- Carga el usuario
+                .Include(h => h.IdUsuarioNavigation)      
                 .Include(h => h.IdGrupoNavigation)
                 .Include(s => s.ServicioArchivos)
                     .ThenInclude(sa => sa.IdArchivoNavigation)
                 .Include(s => s.UbicacionRealizacionNavigation)
                 .ToList();
+        }
+
+        public List<HistorialServicio> ObtenerHistorialCabezales()
+        {
+            return _context.HistorialServicios
+                .Where(s => s.TipoMantenimiento == "CAMBIO DE CAGBEZALES / CALZADORES")
+                .Include(s => s.NoEconomicoNavigation)
+                .Include(h => h.IdUsuarioNavigation)
+                .Include(h => h.IdGrupoNavigation)
+                .Include(s => s.ServicioArchivos)
+                    .ThenInclude(sa => sa.IdArchivoNavigation)
+                .Include(s => s.UbicacionRealizacionNavigation)
+                .ToList();
+        }
+
+        public HistorialServicio? ObtenerDetalleCabezal(int idServicio) 
+        {
+            if (idServicio == null)
+                return null;
+
+            using var context = new InventarioContext();
+
+            return context.HistorialServicios
+                .AsNoTracking()
+                .Include(s => s.NoEconomicoNavigation)
+                .Include(s => s.UbicacionRealizacionNavigation)
+                .Include(s => s.ServicioArchivos)
+                    .ThenInclude(sa => sa.IdArchivoNavigation)
+                .FirstOrDefault(s => s.IdServicio == idServicio);
         }
 
         public void ModificarServicio(HistorialServicio dto, List<(CatalogoArchivo archivoCatalogado, ServicioArchivo relacionServicio)> nuevosArchivos, List<int> idsArchivosAEliminar)

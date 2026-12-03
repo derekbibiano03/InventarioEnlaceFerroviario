@@ -17,6 +17,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra;
 using Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra;
+using Inventario.Desktop.Views.UserControllers.Economicos.Servicios;
 
 namespace Inventario.Desktop.Views
 {
@@ -211,6 +212,15 @@ namespace Inventario.Desktop.Views
                         ContenedorPrincipal.Content = new CatalogoMaterialView();
                         textoPanel = "CATALOGO DE MATERIALES";
                         break;
+                    case "HistServCab":
+                        ContenedorPrincipal.Content = new AgregarServicioCabezal();
+                        textoPanel = "ALTA SERVICIO DE CABEZAL";
+                        break;
+
+                    case "VerHistServCab":
+                        ContenedorPrincipal.Content = new HistorialServicioCabezalView();
+                        textoPanel = "HISTORIAL DE SERVICIOS DE CABEZAL / CALZADORES";
+                        break; 
                 }
                 txtPanel.Text = textoPanel;
             }

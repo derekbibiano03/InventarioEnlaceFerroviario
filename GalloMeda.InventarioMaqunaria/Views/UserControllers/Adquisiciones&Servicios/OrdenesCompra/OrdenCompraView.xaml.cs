@@ -1,23 +1,34 @@
-﻿using Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra;
+﻿using GalloMeda.InventarioMaqunaria;
+using Inventario.Core.Services.Adq_Serv.AdquisicionService;
+using Inventario.Core.Services.Adq_Serv.OrdenesCompra;
+using Inventario.Core.Services.Logs;
+using Inventario.Core.Services.UbicacionProyecto;
+using Inventario.Data.Models;
+using Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Windows.Controls;
 
 namespace Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra
 {
-    /// <summary>
-    /// Lógica de interacción para OrdenCompraView.xaml
-    /// </summary>
     public partial class OrdenCompraView : UserControl
     {
-        // Constructor que recibe el ID de la requisición seleccionada
         public OrdenCompraView(string idRequisicion)
         {
             InitializeComponent();
-            var context = new Data.Models.InventarioContext();
 
-            // Pasamos el contexto y el ID de la requisición al ViewModel
-            var viewModel = new OrdenCompraViewModel(context, idRequisicion);
+            var scope = App.ServiceProvider.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<InventarioContext>();
+            var adqService = scope.ServiceProvider.GetRequiredService<AdquisicionService>();
+            var logs = scope.ServiceProvider.GetRequiredService<LogsService>();
+            var ubicaciones = scope.ServiceProvider.GetRequiredService<UbicacionProyeectoService>();
+            var ocService = scope.ServiceProvider.GetRequiredService<OrdenCompraService>();
+
+            var viewModel = new OrdenCompraViewModel(context, idRequisicion, adqService, logs, ubicaciones, ocService);
+            viewModel.CargarDatosRequisicion();
             this.DataContext = viewModel;
+
+            this.Unloaded += (_, _) => scope.Dispose();
         }
     }
 }

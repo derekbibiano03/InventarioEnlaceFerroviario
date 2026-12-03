@@ -1,4 +1,5 @@
 ﻿using Inventario.Data.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Inventario.Core.Services.UbicacionProyecto
 {
@@ -15,6 +16,33 @@ namespace Inventario.Core.Services.UbicacionProyecto
         {
             var resultado = _context.CatalogoUbicacionesProyectos.OrderBy(x => x.Ubicacion).ToList();
             return resultado;
+        }
+
+        public List<CatalogoUbicacionesProyecto> ObtenerUbicacionesConSiglas()
+        {
+            return _context.CatalogoUbicacionesProyectos
+                .AsNoTracking()
+                .Where(x => !string.IsNullOrWhiteSpace(x.Siglas))
+                .OrderBy(x => x.Ubicacion)
+                .ToList();
+        }
+
+        public string? ObtenerSiglas(int idUbicacion)
+        {
+            return _context.CatalogoUbicacionesProyectos
+                .AsNoTracking()
+                .Where(e => e.IdUbicacion == idUbicacion)
+                .Select(e => e.Siglas)
+                .FirstOrDefault();
+        }
+
+        public string? ObtenerNombreUbi(int idUbicacion)
+        {
+            return _context.CatalogoUbicacionesProyectos
+                .AsNoTracking()
+                .Where(e => e.IdUbicacion == idUbicacion)
+                .Select(e => e.NombreProyecto)
+                .FirstOrDefault();
         }
     }
 }

@@ -1,23 +1,27 @@
 ﻿using ClosedXML.Excel;
-using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using GalloMeda.InventarioMaqunaria;
+using Inventario.Core.DTOs.Materiales;
 using Inventario.Core.Services.Adq_Serv.AdquisicionService;
 using Inventario.Core.Services.Adq_Serv.OrdenesCompra;
-using Inventario.Core.Services.Auth;
 using Inventario.Core.Services.Catalogos;
+using Inventario.Core.Services.Economicos;
+using Inventario.Core.Services.Logs;
+using Inventario.Core.Services.UbicacionProyecto;
 using Inventario.Data.Models;
+using Inventario.Desktop.Views;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Linq;
 using System.Net;
-using System.Net.Mail;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using MessageBox = System.Windows.MessageBox;
+using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 
 namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
 {
@@ -30,17 +34,81 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
+        public ICommand AnadirConceptoCommand { get; }
+        public ICommand EliminarConceptoCommand { get; }
+        public ICommand GenerarExcelCommand { get; }
+
         public ObservableCollection<CatalogoProveedore> Proveedores { get; } = new();
+        public ObservableCollection<CatalogoUbicacionesProyecto> Ubicaciones { get; } = new();
+        public ObservableCollection<MaterialesDto> Materiales { get; } = new();
+        public ObservableCollection<DetalleRequisicion> Detalles { get; } = new();
+        public ObservableCollection<DetalleRequisicion> ConceptosRequisicion { get; } = new();
+
+        private readonly IServiceScopeFactory _scopeFactory;
 
         private readonly InventarioContext _contexto;
+        private readonly UbicacionProyeectoService _UbiService;
         private readonly CatalogoProveedoresService _CatProveedoresService;
-        private readonly string _idRequisicion; // Almacena el ID recibido
+        private readonly CatalogoMateriales _CatMaterialesService;
+        private readonly CatalogoEconomicosService _economicosService;
+        private readonly OrdenCompraService _ordenCompService;
+        private CatalogoEconomico? _economico;
+        public CatalogoEconomico? Economico
+        {
+            get => _economico;
+            set { _economico = value; OnPropertyChanged(); }
+        }
+        private readonly AdquisicionService _adqService;
+        private readonly string _idRequisicion;
+
+        
+        public ICollectionView VistaEconomico { get; set; }
+
+        private int _idUbicacionSeleccionado;
+        public int IdUbicacionSeleccionado
+        {
+            get => _idUbicacionSeleccionado;
+            set
+            {
+                _idUbicacionSeleccionado = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string? _ubicacionSeleccionada;
+        public string? UbicacionSeleccionada
+        {
+            get => _ubicacionSeleccionada;
+            set
+            {
+                if (_ubicacionSeleccionada != value)
+                {
+                    _ubicacionSeleccionada = value;
+                    OnPropertyChanged();
+                    ActualizarConsecutivo();
+                }
+            }
+        }
+
+        private string? _observaciones;
+        public string? Observaciones
+        {
+            get => _observaciones;
+            set { _observaciones = value; OnPropertyChanged(); }
+        }
 
         private string? _idRequisicionTexto;
         public string? IdRequisicionTexto
         {
             get => _idRequisicionTexto;
             set { _idRequisicionTexto = value; OnPropertyChanged(); }
+        }
+
+        private string? _idEconomico;
+        public string? IdEconomico
+        {
+            get => _idEconomico;
+            set { _idEconomico = value; OnPropertyChanged(); }
         }
 
         private CatalogoProveedore? _proveedorSeleccionado;
@@ -80,6 +148,13 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             set { _razonSocial = value; OnPropertyChanged(); }
         }
 
+        private string? _refProveedor;
+        public string? RefProveedor
+        {
+            get => _refProveedor;
+            set { _refProveedor = value; OnPropertyChanged(); }
+        }
+
         private string? _razonSocialEmpresa;
         public string? RazonSocialEmpresa
         {
@@ -108,6 +183,13 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             set { _direccionCompleta = value; OnPropertyChanged(); }
         }
 
+        private int? _retencion;
+        public int? Retencion
+        {
+            get => _retencion;
+            set { _retencion = value; OnPropertyChanged(); }
+        }
+
         private string? _direccionCompletaEmpresa;
         public string? DireccionCompletaEmpresa
         {
@@ -134,6 +216,179 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         {
             get => _contacto;
             set { _contacto = value; OnPropertyChanged(); }
+        }
+
+        private string? _usoCfdi;
+        public string? UsoCfdi
+        {
+            get => _usoCfdi;
+            set { _usoCfdi = value; OnPropertyChanged(); }
+        }
+
+        private string? _formaPago;
+        public string? FormaPago
+        {
+            get => _formaPago;
+            set { _formaPago = value; OnPropertyChanged(); }
+        }
+
+        private string? _consecutivoGenerado;
+        public string? ConsecutivoGenerado
+        {
+            get => _consecutivoGenerado;
+            set { _consecutivoGenerado = value; OnPropertyChanged(); }
+        }
+
+        private DateTime _fechaActual = DateTime.Now;
+        public DateTime FechaActual
+        {
+            get => _fechaActual;
+            set
+            {
+                if (_fechaActual != value)
+                {
+                    _fechaActual = value;
+                    OnPropertyChanged();
+                    ActualizarConsecutivo();
+                }
+            }
+        }
+
+        private void ActualizarConsecutivo()
+        {
+            ConsecutivoGenerado = $"{EmpresaSeleccionada} - OC - 000 - {UbicacionSeleccionada} - {FechaActual:yyyy}";
+        }
+
+        public OrdenCompraViewModel(InventarioContext context, string idRequisicion,
+                                    AdquisicionService adqService, LogsService logs,
+                                    UbicacionProyeectoService ubiService, OrdenCompraService ordenCompService,
+                                    IServiceScopeFactory? scopeFactory = null)
+        {
+            _contexto = context ?? throw new ArgumentNullException(nameof(context));
+            _idRequisicion = idRequisicion;
+            _adqService = adqService ?? throw new ArgumentNullException(nameof(adqService));
+            _ordenCompService = ordenCompService ?? throw new ArgumentNullException(nameof(ordenCompService));
+            IdRequisicionTexto = idRequisicion;
+
+            _UbiService = new UbicacionProyeectoService(context);
+            _CatProveedoresService = new CatalogoProveedoresService(context);
+            _CatMaterialesService = new CatalogoMateriales(context);
+            _economicosService = new CatalogoEconomicosService(context, logs);
+
+            AnadirConceptoCommand = new RelayCommand(_ => AbrirSelectorMaterial());
+            EliminarConceptoCommand = new RelayCommand(EjecutarEliminarConcepto);
+            GenerarExcelCommand = new RelayCommand(EjecutarGenerarExcel);
+
+            CargarCatalogos();
+            _ = CargarEconomicoAsync(idRequisicion);
+        }
+
+        private async Task CargarEconomicoAsync(string idRequisicion)
+        {
+            try
+            {
+                IdEconomico = await _adqService.ObtenerEconomicoAsync(idRequisicion);
+                Economico = _economicosService.ObtenerEconomicoResumido(IdEconomico);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al cargar el económico: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        public void CargarDatosRequisicion()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(_idRequisicion))
+                    return;
+
+                var req = _contexto.Requisiciones
+                    .AsNoTracking()
+                    .FirstOrDefault(r => r.IdRequisicion == _idRequisicion);
+
+                if (req == null)
+                {
+                    MessageBox.Show($"No se encontró la requisición '{_idRequisicion}' en la base de datos.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(req.ArchivoReq))
+                {
+                    MessageBox.Show($"La requisición '{_idRequisicion}' no tiene un archivo Excel asociado (ArchivoReq vacío).", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string rutaLocal = _adqService.DescargarArchivoExcelTemporal(req.ArchivoReq);
+                CargarConceptosRequisicionDesdeExcel(rutaLocal);
+
+                if (ConceptosRequisicion.Count == 0)
+                {
+                    MessageBox.Show($"Se descargó '{req.ArchivoReq}', pero no se encontraron partidas debajo del encabezado de conceptos.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al cargar conceptos del Excel: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ReordenarPartidas()
+        {
+            int index = 1;
+            foreach (var item in Detalles)
+            {
+                item.Partida = index++;
+            }
+        }
+
+        public void CargarConceptosRequisicionDesdeExcel(string rutaArchivoExcel)
+        {
+            ConceptosRequisicion.Clear();
+
+            var items = _adqService.LeerConceptosDesdeExcel(rutaArchivoExcel);
+            foreach (var item in items)
+            {
+                ConceptosRequisicion.Add(item);
+            }
+
+            var obs = LeerObservacionesDesdeExcel(rutaArchivoExcel);
+            if (!string.IsNullOrWhiteSpace(obs))
+            {
+                Observaciones = obs;
+            }
+        }
+
+        private string? LeerObservacionesDesdeExcel(string rutaArchivoExcel)
+        {
+            if (string.IsNullOrWhiteSpace(rutaArchivoExcel) || !File.Exists(rutaArchivoExcel))
+                return null;
+
+            using var stream = new FileStream(rutaArchivoExcel, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var workbook = new XLWorkbook(stream);
+            var hoja = workbook.Worksheets.First();
+            int ultimaFila = hoja.LastRowUsed()?.RowNumber() ?? 0;
+
+            for (int fila = 1; fila <= ultimaFila; fila++)
+            {
+                string etiqueta = hoja.Cell(fila, 1).GetString().Trim();
+                if (etiqueta.StartsWith("Observaciones", StringComparison.OrdinalIgnoreCase) && fila + 1 <= ultimaFila)
+                {
+                    string textoObs = hoja.Cell(fila + 1, 1).GetString().Trim();
+                    return string.IsNullOrWhiteSpace(textoObs) ? null : textoObs;
+                }
+            }
+
+            return null;
+        }
+
+        private void EjecutarEliminarConcepto(object? parametro)
+        {
+            if (parametro is DetalleRequisicion detalle)
+            {
+                Detalles.Remove(detalle);
+                ReordenarPartidas();
+            }
         }
 
         private void ActualizarDatosProveedor()
@@ -168,14 +423,14 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
 
         private void ActualizarDatosEmpresa()
         {
-            if (_empresaSeleccionada == "CONSTRUCTORA GALLO MEDA")
+            if (_empresaSeleccionada == "CGM")
             {
                 RazonSocialEmpresa = "CONSTRUCTORA GALLO MEDA";
                 DireccionCompletaEmpresa = "Detroit No. 16 Col. Ferrocarril, C.P. 44440, Guadalajara, Jal. Mex. Tel (33) 3942 3070";
                 Rfc = "CGM81093083A";
                 RegimenFiscal = "SOCIEDAD ANONIMA DE CAPITAL VARIABLE";
             }
-            else if (_empresaSeleccionada == "OX TRANSPORTE Y LOGISTICA")
+            else if (_empresaSeleccionada == "OX")
             {
                 RazonSocialEmpresa = "OX TRANSPORTE Y LOGISTICA";
                 DireccionCompletaEmpresa = "Detroit No. 16 Col. Ferrocarril, C.P. 44440, Guadalajara, Jal. Mex. Tel (33) 3942 3070";
@@ -191,17 +446,6 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             }
         }
 
-        // Constructor modificado para recibir el ID de la requisición
-        public OrdenCompraViewModel(InventarioContext context, string idRequisicion)
-        {
-            _contexto = context ?? throw new ArgumentNullException(nameof(context));
-            _idRequisicion = idRequisicion;
-            IdRequisicionTexto = idRequisicion; // Puedes mostrarlo en un TextBlock de tu vista si gustas
-
-            _CatProveedoresService = new CatalogoProveedoresService(context);
-            CargarCatalogos();
-        }
-
         public void CargarCatalogos()
         {
             Proveedores.Clear();
@@ -213,6 +457,396 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     Proveedores.Add(proveedor);
                 }
             }
+
+            Ubicaciones.Clear();
+            var datosUbicaciones = _UbiService.ObtenerUbicacionesConSiglas();
+            if (datosUbicaciones != null)
+            {
+                foreach (var ubicacion in datosUbicaciones)
+                {
+                    Ubicaciones.Add(ubicacion);
+                }
+            }
+
         }
+
+        private void AbrirSelectorMaterial()
+        {
+            using var context = new InventarioContext();
+            var materialesService = new CatalogoMateriales(context);
+            var catalogo = materialesService.ObtenerMaterialInfo();
+
+            var modalVm = new BuscarMaterialViewModel(catalogo);
+            var modalWindow = new BuscarMaterialWindow(modalVm)
+            {
+                Owner = System.Windows.Application.Current.MainWindow
+            };
+
+            if (modalWindow.ShowDialog() == true && modalVm.MaterialSeleccionado != null)
+            {
+                var mat = modalVm.MaterialSeleccionado;
+
+                var existente = Detalles.FirstOrDefault(d => d.IdMaterial == mat.IdMaterial);
+                if (existente != null)
+                {
+                    existente.Cantidad += 1;
+                    return;
+                }
+
+                Detalles.Add(new DetalleRequisicion
+                {
+                    Partida = Detalles.Count + 1,
+                    IdMaterial = mat.IdMaterial,
+                    Descripcion = mat.DescripcionCorta,
+                    Unidad = mat.UnidadMedida,
+                    Cantidad = 1
+                });
+            }
+        }
+
+        private void EjecutarGenerarExcel(object? obj)
+        {
+            try
+            {
+                var siglas = _UbiService.ObtenerSiglas(IdUbicacionSeleccionado);
+                var nombreUbicacion = _UbiService.ObtenerNombreUbi(IdUbicacionSeleccionado);
+                if (string.IsNullOrEmpty(EmpresaSeleccionada))
+                {
+                    MessageBox.Show("Seleccione una empresa para la requisicion.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (Detalles == null || Detalles.Count == 0)
+                {
+                    MessageBox.Show("Debe agregar al menos un concepto en la orden de compra.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                int idUbicacionReal = Ubicaciones.FirstOrDefault(u => u.Siglas == UbicacionSeleccionada)?.IdUbicacion ?? 0;
+                int siguienteConsecutivo = 0;
+
+                // Consulta segura abriendo un ámbito temporal para calcular el consecutivo exacto
+                if (_scopeFactory != null)
+                {
+                    using (var scope = _scopeFactory.CreateScope())
+                    {
+                        var contextoTemporal = scope.ServiceProvider.GetRequiredService<InventarioContext>();
+                        int ultimoConsecutivoTemp = contextoTemporal.Requisiciones
+                            .Where(r => r.Empresa == EmpresaSeleccionada && r.IdUbicacion == idUbicacionReal)
+                            .Select(r => (int?)r.Consecutivo)
+                            .Max() ?? 0;
+
+                        siguienteConsecutivo = ultimoConsecutivoTemp + 1;
+                    }
+                }
+                else
+                {
+                    int ultimoConsecutivoTemp = _contexto.Requisiciones
+                        .Where(r => r.Empresa == EmpresaSeleccionada && r.IdUbicacion == idUbicacionReal)
+                        .Select(r => (int?)r.Consecutivo)
+                        .Max() ?? 0;
+
+                    siguienteConsecutivo = ultimoConsecutivoTemp + 1;
+                }
+
+                string nombreArchivoRemoto = $"{EmpresaSeleccionada} - OC - {siguienteConsecutivo:D3} - {siglas} - {FechaActual:yyyy}.xlsx";
+                string rutaTemporal = Path.Combine(Path.GetTempPath(), nombreArchivoRemoto);
+
+                using (var workbook = new XLWorkbook())
+                {
+                    var ws = workbook.Worksheets.Add("Requisición");
+                    ws.ShowGridLines = true;
+
+                    ws.Unprotect();
+                    workbook.Unprotect();
+
+                    ws.Column(1).Width = 8;
+                    ws.Column(2).Width = 8.78;
+                    ws.Column(3).Width = 8.67;
+                    ws.Column(4).Width = 46.44;
+                    ws.Column(5).Width = 17.56;
+                    ws.Column(6).Width = 14;
+                    ws.Column(7).Width = 14;
+                    ws.Column(8).Width = 13;
+
+                    var rangoIcono = ws.Range("A1:C1");
+                    rangoIcono.Merge();
+
+                    string imagePath = string.Empty;
+                    string basePath = AppDomain.CurrentDomain.BaseDirectory;
+
+                    if (EmpresaSeleccionada == "CGM")
+                    {
+                        imagePath = Path.Combine(basePath, "Resources", "gallo_meda_icon.png");
+                    }
+                    else if (EmpresaSeleccionada == "OX")
+                    {
+                        imagePath = Path.Combine(basePath, "Resources", "grupo_ox.jpeg");
+                    }
+
+                    if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+                    {
+                        ws.AddPicture(imagePath).MoveTo(ws.Cell("A1")).WithSize(150, 50);
+                    }
+                    else
+                    {
+                        MessageBox.Show($"No se encontró la imagen en la ruta: {imagePath}", "Advertencia", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    }
+                    
+
+                    string folioDinamico = $"{EmpresaSeleccionada} - OC - {siguienteConsecutivo:D3} - {siglas} - {FechaActual:yyyy}";
+                    var rangoTitulo = ws.Range("E1:G1");
+                    rangoTitulo.Merge();
+                    rangoTitulo.FirstCell().Value = "REQUISICIÓN DE COMPRA";
+                    rangoTitulo.FirstCell().Style.Font.Bold = true;
+                    rangoTitulo.FirstCell().Style.Font.FontSize = 16;
+                    rangoTitulo.FirstCell().Style.Font.FontColor = XLColor.FromHtml("#1F4E78");
+
+                    var rangoSub = ws.Range("E2:H2");
+                    rangoSub.Merge();
+                    rangoSub.FirstCell().Value = folioDinamico;
+                    rangoSub.FirstCell().Style.Font.Italic = true;
+
+                    var rangoUbi = ws.Range("E3:H3");
+                    rangoUbi.Merge();
+                    rangoUbi.FirstCell().Value = FechaActual;
+                    rangoUbi.FirstCell().Style.DateFormat.Format = "dd/MM/yyyy";
+                    rangoUbi.FirstCell().Style.Font.Italic = true;
+
+                    var rangoInfo = ws.Range("A4:C4");
+                    rangoInfo.Merge();
+                    rangoInfo.FirstCell().Value = "INFORMACIÓN PROVEEDOR";
+                    rangoInfo.FirstCell().Style.Font.Bold = true;
+                    rangoInfo.FirstCell().Style.Font.FontColor = XLColor.FromHtml("#1F4E78");
+
+                    var r5_ab = ws.Range("A5:B5"); r5_ab.Merge(); r5_ab.FirstCell().Value = "RAZON SOCIAL:";
+                    var r5_cd = ws.Range("C5:D5"); r5_cd.Merge(); r5_cd.FirstCell().Value = RazonSocial ?? string.Empty;
+
+                    ws.Cell("E5").Value = "ATENCION A:";
+                    var r5_fgh = ws.Range("F5:H5"); r5_fgh.Merge(); r5_fgh.FirstCell().Value = Contacto ?? string.Empty;
+
+                    var r6_ab = ws.Range("A6:B6"); r6_ab.Merge(); r6_ab.FirstCell().Value = "TELEFONO:";
+                    var r6_cd = ws.Range("C6:D6"); r6_cd.Merge(); r6_cd.FirstCell().Value = Telefono ?? string.Empty;
+
+                    ws.Cell("E6").Value = "EMAIL:";
+                    var r6_fgh = ws.Range("F6:H6"); r6_fgh.Merge(); r6_fgh.FirstCell().Value = CorreoElectronico ?? string.Empty;
+
+                    var r7_ab = ws.Range("A7:B7"); r7_ab.Merge(); r7_ab.FirstCell().Value = "DIRECCION:";
+                    var r7_cf = ws.Range("C7:F7"); r7_cf.Merge(); r7_cf.FirstCell().Value = DireccionCompleta ?? string.Empty;
+
+                    var rangoEquipo = ws.Range("A9:C9");
+                    rangoEquipo.Merge();
+                    rangoEquipo.FirstCell().Value = "DATOS DEL EQUIPO O UNIDAD";
+                    rangoEquipo.FirstCell().Style.Font.Bold = true;
+                    rangoEquipo.FirstCell().Style.Font.FontColor = XLColor.FromHtml("#1F4E78");
+
+                    var r10_ab = ws.Range("A10:B10"); r10_ab.Merge(); r10_ab.FirstCell().Value = "No. Económico:";
+                    var r10_cd = ws.Range("C10:D10");
+                    r10_cd.Merge();
+                    r10_cd.FirstCell().Value = Economico?.IdEconomico ?? string.Empty;
+
+                    var r11_ab = ws.Range("A11:B11"); r11_ab.Merge(); r11_ab.FirstCell().Value = "Descripcion:";
+                    var r11_cd = ws.Range("C11:D11");
+                    r11_cd.Merge();
+                    r11_cd.FirstCell().Value = Economico?.Descripcion ?? string.Empty;
+
+                    var r12_ab = ws.Range("A12:B12"); r12_ab.Merge(); r12_ab.FirstCell().Value = "Marca:";
+                    var r12_cd = ws.Range("C12:D12");
+                    r12_cd.Merge();
+                    r12_cd.FirstCell().Value = Economico?.IdMarcaNavigation?.NombreMarca ?? string.Empty;
+
+                    var r13_ab = ws.Range("A13:B13"); r13_ab.Merge(); r13_ab.FirstCell().Value = "Modelo:";
+                    var r13_cd = ws.Range("C13:D13");
+                    r13_cd.Merge();
+                    r13_cd.FirstCell().Value = Economico?.Modelo ?? string.Empty;
+
+                    var r14_ab = ws.Range("A14:B14"); r14_ab.Merge(); r14_ab.FirstCell().Value = "No. Serie:";
+                    var r14_cd = ws.Range("C14:D14");
+                    r14_cd.Merge();
+                    r14_cd.FirstCell().Value = Economico?.Serie ?? string.Empty;
+
+                    ws.Cell("E10").Value = "Tipo de Motor:";
+                    var r10_fgh = ws.Range("F10:H10");
+                    r10_fgh.Merge();
+                    r10_fgh.FirstCell().Value = Economico?.IdCombustibleNavigation?.DescripcionCombustible ?? string.Empty;
+
+                    ws.Cell("E11").Value = "Marca de Motor:";
+                    var r11_fgh = ws.Range("F11:H11");
+                    r11_fgh.Merge();
+                    r11_fgh.FirstCell().Value = Economico?.MarcaMotorNavigation?.NombreMarca ?? string.Empty;
+
+                    ws.Cell("E12").Value = "Modelo de Motor:";
+                    var r12_fgh = ws.Range("F12:H12");
+                    r12_fgh.Merge();
+                    r12_fgh.FirstCell().Value = Economico?.ModeloMotor ?? string.Empty;
+
+                    ws.Cell("E13").Value = "Serie de Motor:";
+                    var r13_fgh = ws.Range("F13:H13");
+                    r13_fgh.Merge();
+                    r13_fgh.FirstCell().Value = Economico?.SerieMotor ?? string.Empty;
+
+                    var rangoConceptos = ws.Range("A16:C16");
+                    rangoConceptos.Merge();
+                    rangoConceptos.FirstCell().Value = "CONCEPTOS / PARTIDAS";
+                    rangoConceptos.FirstCell().Style.Font.Bold = true;
+                    rangoConceptos.FirstCell().Style.Font.FontColor = XLColor.FromHtml("#1F4E78");
+
+                    string[] headers = { "Partida", "Cantidad", "Unidad", "Descripción", "Precio Unitario", "Importe" };
+                    int headerRow = 17;
+
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        var cell = ws.Cell(headerRow, i + 1);
+                        cell.Value = headers[i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.FontColor = XLColor.White;
+                        cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#1F4E78");
+                        cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    }
+
+                    int rowIdx = 18;
+                    decimal SubTotal = 0;
+                    foreach (var det in Detalles)
+                    {
+                        ws.Cell(rowIdx, 1).Value = det.Partida;
+                        ws.Cell(rowIdx, 2).Value = det.Cantidad;
+                        ws.Cell(rowIdx, 3).Value = det.Unidad ?? string.Empty;
+                        ws.Cell(rowIdx, 4).Value = det.Descripcion ?? string.Empty;
+                        ws.Cell(rowIdx, 5).Value = det.PrecioUnitario;
+                        ws.Cell(rowIdx, 6).Value = det.PrecioUnitario * det.Cantidad;
+
+                        for (int c = 1; c <= headers.Length; c++)
+                        {
+                            ws.Cell(rowIdx, c).Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                            ws.Cell(rowIdx, c).Style.Border.BottomBorderColor = XLColor.LightGray;
+                        }
+                        SubTotal += det.PrecioUnitario * det.Cantidad;
+                        rowIdx++;
+                    }
+                    int filaPrecios = 39;
+                    decimal retencionPorcentaje = Retencion ?? 0;
+                    decimal montoRetencion = Math.Round(SubTotal * (retencionPorcentaje / 100m), 2, MidpointRounding.AwayFromZero);
+                    decimal iva = Math.Round(SubTotal * 0.16m, 2, MidpointRounding.AwayFromZero);
+                    decimal total = SubTotal + iva - montoRetencion;
+
+                    ws.Cell(filaPrecios, 5).Value = "SUBTOTAL: ";
+                    ws.Cell(filaPrecios, 6).Value = SubTotal;
+                    ws.Cell(filaPrecios + 1, 5).Value = "IVA: ";
+                    ws.Cell(filaPrecios + 1, 6).Value = iva;
+                    ws.Cell(filaPrecios + 2, 5).Value = "RETENCION / ISR: ";
+                    ws.Cell(filaPrecios + 2, 6).Value = montoRetencion;
+                    ws.Cell(filaPrecios + 3, 5).Value = "TOTAL: ";
+                    ws.Cell(filaPrecios + 3, 6).Value = total;
+
+
+                    int filaObservaciones = 44;
+                    int filaObservacionesBaja = 45;
+
+                    ws.Cell(filaObservaciones, 1).Value = "FACTURAR A:";
+                    ws.Cell(filaObservaciones + 1, 1).Value = RazonSocialEmpresa;
+                    ws.Cell(filaObservaciones + 1, 1).Value = DireccionCompletaEmpresa;
+                    ws.Cell(filaObservaciones, 1).Style.Font.Bold = true;
+                    ws.Cell(filaObservaciones + 2, 1).Value = nombreUbicacion;
+                    ws.Cell(filaObservaciones + 3, 1).Value = Rfc;
+                    ws.Cell(filaObservaciones + 4, 1).Value = RegimenFiscal;
+                    ws.Cell(filaObservaciones + 5, 1).Value = UsoCfdi;
+                    ws.Cell(filaObservaciones + 6, 1).Value = FormaPago;
+
+                    ws.Cell(filaObservaciones, 5).Value = "ENTREGAR EN:";
+                    var rangoObservaciones = ws.Range(filaObservacionesBaja, 5, filaObservacionesBaja + 5, 7);
+                    rangoObservaciones.Merge();
+                    rangoObservaciones.FirstCell().Value = Observaciones ?? string.Empty;
+                    rangoObservaciones.Style.Alignment.WrapText = true;
+                    rangoObservaciones.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
+
+
+                    int filaFirmas = filaObservaciones + 10;
+                    ws.Cell(filaFirmas, 2).Value = "___________________________________";
+                    ws.Cell(filaFirmas, 5).Value = "___________________________________";
+
+                    filaFirmas++;
+                    ws.Cell(filaFirmas, 2).Value = $"Firma Solicitante: {App.Session?.NombreCompleto}";
+                    ws.Cell(filaFirmas, 5).Value = $"Firma Autorizador: {Contacto}";
+                    ws.Cell(filaFirmas, 2).Style.Font.Bold = true;
+                    ws.Cell(filaFirmas, 5).Style.Font.Bold = true;
+
+                    if (!string.IsNullOrWhiteSpace(App.Session?.FirmaPath))
+                    {
+                        try
+                        {
+                            string urlFirmaWeb = $"http://enlaceferroviario.com{App.Session.FirmaPath}";
+
+                            using (var webClient = new WebClient())
+                            {
+                                webClient.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+
+                                byte[] imageBytes = webClient.DownloadData(urlFirmaWeb);
+
+                                if (imageBytes != null && imageBytes.Length > 0)
+                                {
+                                    using (var ms = new MemoryStream(imageBytes))
+                                    {
+                                        var image = ws.AddPicture(ms);
+                                        image.Name = "FirmaSolicitante";
+                                        image.MoveTo(ws.Cell(filaFirmas - 3, 2));
+                                        image.WithSize(140, 50);
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Error al descargar la firma: " + ex.Message);
+                        }
+                    }
+
+                    ws.PageSetup.PrintAreas.Add("A1:H80");
+                    ws.PageSetup.FitToPages(1, 0);
+                    ws.PageSetup.Footer.Center.AddText("Constructora Gallo Meda S.A. de C.V. Detroit 16. Col. Ferrocarril. Guadalajara. Jalisco. Mexico. C.P. 44440 Tel. (3339423080)");
+
+                    workbook.SaveAs(rutaTemporal);
+                }
+
+                //bool exito = _ordenCompService.NuevaOrdenCompra(
+                //    idRequiscion: IdRequisicionTexto,
+                //    idUbicacionReal: IdUbicacionSeleccionado,
+                //    idProveedor: ProveedorSeleccionado.IdProveedor,
+                //    empresa: EmpresaSeleccionada,
+                //    noCotizacion: RefProveedor,
+                //    rutaArchivoLocal: rutaTemporal,
+                //    nombreArchivoRemoto: nombreArchivoRemoto
+                //);
+
+                var saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "Excel Files|*.xlsx",
+                    FileName = nombreArchivoRemoto
+                };
+
+                if (saveFileDialog.ShowDialog() == true)
+                {
+                    File.Copy(rutaTemporal, saveFileDialog.FileName, overwrite: true);
+                    MessageBox.Show($"Excel generado y guardado exitosamente. LA UBICACIONN ES {IdUbicacionSeleccionado}", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+
+                //if (exito)
+                //{
+                //    var saveFileDialog = new System.Windows.Forms.SaveFileDialog
+                //    {
+                //        Filter = "Excel Files|*.xlsx",
+                //        FileName = nombreArchivoRemoto
+                //    };
+
+                //    MessageBox.Show("Requisición guardada en el servidor FTP y en la base de datos exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                //    RequisicionRegistrada?.Invoke(this, EventArgs.Empty);
+                //}
+            }
+            catch (Exception ex)
+            {
+                string mensajeReal = ex.InnerException?.Message ?? ex.Message;
+                MessageBox.Show($"Ocurrió un error al procesar la requisición: {mensajeReal}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
     }
 }

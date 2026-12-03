@@ -25,6 +25,14 @@ public partial class HistorialServicio
 
     public string? IdGrupo { get; set; }
 
+    public bool? Cabezales { get; set; }
+
+    public int? Horometrocabezal { get; set; }
+
+    public string? TipoVia { get; set; }
+
+    public string? DetalleCambio { get; set; }
+
     public virtual CatalogoGrupo? IdGrupoNavigation { get; set; }
 
     public virtual Usuario? IdUsuarioNavigation { get; set; }

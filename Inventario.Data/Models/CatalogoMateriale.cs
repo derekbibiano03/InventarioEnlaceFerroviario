@@ -15,8 +15,6 @@ public partial class CatalogoMateriale
 
     public string? NoParte { get; set; }
 
-    public int? Marca { get; set; }
-
     public string? IdClasificacion { get; set; }
 
     public string? IdSubclasificacion { get; set; }
@@ -25,11 +23,13 @@ public partial class CatalogoMateriale
 
     public string? IdGrupo { get; set; }
 
+    public virtual ICollection<AdquisicionesDetalle> AdquisicionesDetalles { get; set; } = new List<AdquisicionesDetalle>();
+
     public virtual CatalogoClasificacione? IdClasificacionNavigation { get; set; }
 
     public virtual CatalogoGrupo? IdGrupoNavigation { get; set; }
 
     public virtual CatalogoSubclasificacione? IdSubclasificacionNavigation { get; set; }
 
-    public virtual CatalogoMarca? MarcaNavigation { get; set; }
+    public virtual ICollection<ProveedorMaterial> ProveedorMaterials { get; set; } = new List<ProveedorMaterial>();
 }

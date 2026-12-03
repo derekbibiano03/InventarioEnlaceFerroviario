@@ -6,7 +6,7 @@
              xmlns:helpers="clr-namespace:Inventario.Desktop.Helpers"
              xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Catalogos"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="550" d:DesignWidth="1100">
     <UserControl.Resources>
         <helpers:UpperCaseConverter x:Key="UpperCaseConverter"/>
 
@@ -89,7 +89,6 @@
                       IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" 
                       Margin="2,2" FontSize="11"/>
         </DataTemplate>
-
     </UserControl.Resources>
 
     <Grid Margin="20">
@@ -97,19 +96,20 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="520"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Barra Superior de Herramientas (Solo Limpiar Filtros) -->
-        <Grid Grid.Row="0" Margin="0,0,0,15">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Limpiar Filtros" 
-                        Command="{Binding LimpiarFiltrosCommand}" 
-                        Style="{StaticResource BtnSecondary}" 
-                        Margin="0,0,10,0"/>
-            </StackPanel>
-        </Grid>
+        <!-- Barra Superior de Herramientas -->
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,15">
+            <Button Content="Limpiar Filtros" 
+                    Command="{Binding LimpiarFiltrosCommand}" 
+                    Style="{StaticResource BtnSecondary}"/>
+        </StackPanel>
 
         <!-- Contenedor del DataGrid -->
-        <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" ClipToBounds="True">
+        <Border Grid.Row="1" Grid.Column="0" Margin="0,0,16,0" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" ClipToBounds="True">
             <DataGrid ItemsSource="{Binding VistaMateriales}" 
                       AutoGenerateColumns="False" 
                       CanUserAddRows="False" 
@@ -141,7 +141,7 @@
 
                 <DataGrid.Columns>
                     <!-- Descripción Corta -->
-                    <DataGridTextColumn Width="220" Binding="{Binding DescripcionCorta}" IsReadOnly="True">
+                    <DataGridTextColumn Width="*" MinWidth="180" Binding="{Binding DescripcionCorta}" IsReadOnly="True">
                         <DataGridTextColumn.HeaderTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Vertical">
@@ -156,9 +156,8 @@
                         </DataGridTextColumn.HeaderTemplate>
                     </DataGridTextColumn>
 
-
                     <!-- No. de Parte -->
-                    <DataGridTextColumn Width="140" Binding="{Binding NoParte}" IsReadOnly="True">
+                    <DataGridTextColumn Width="130" Binding="{Binding NoParte}" IsReadOnly="True">
                         <DataGridTextColumn.HeaderTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Vertical">
@@ -174,7 +173,7 @@
                     </DataGridTextColumn>
 
                     <!-- Clasificación -->
-                    <DataGridTextColumn Width="150" Binding="{Binding Clasificacion}" IsReadOnly="True">
+                    <DataGridTextColumn Width="140" Binding="{Binding Clasificacion}" IsReadOnly="True">
                         <DataGridTextColumn.HeaderTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Vertical">
@@ -190,7 +189,7 @@
                     </DataGridTextColumn>
 
                     <!-- Subclasificación -->
-                    <DataGridTextColumn Width="160" Binding="{Binding Subclasificacion}" IsReadOnly="True">
+                    <DataGridTextColumn Width="150" Binding="{Binding Subclasificacion}" IsReadOnly="True">
                         <DataGridTextColumn.HeaderTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Vertical">
@@ -206,7 +205,7 @@
                     </DataGridTextColumn>
 
                     <!-- Grupo / Máquina -->
-                    <DataGridTextColumn Width="160" Binding="{Binding Grupo}" IsReadOnly="True">
+                    <DataGridTextColumn Width="150" Binding="{Binding Grupo}" IsReadOnly="True">
                         <DataGridTextColumn.HeaderTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Vertical">
@@ -220,9 +219,76 @@
                             </DataTemplate>
                         </DataGridTextColumn.HeaderTemplate>
                     </DataGridTextColumn>
-
                 </DataGrid.Columns>
             </DataGrid>
+        </Border>
+
+        <!-- Panel Lateral de Registro de Grupo -->
+        <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" Padding="16" VerticalAlignment="Top">
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="Registrar Material" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+
+                <TextBlock Text="Descripcion Corta:" 
+                           FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding DescripcionCorta, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" Padding="6,4" Margin="0,0,0,12"/>
+
+                <TextBlock Text="Descripcion Larga:" 
+                           FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding DescripcionLarga, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="No. Parte:" 
+                         FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding NoParte, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Detalles:" 
+                         FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Detalles, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Unidad Medida" Grid.Row="0" Grid.Column="0" Margin="0,0,0,6" />
+                <ComboBox SelectedValue="{Binding UnidadMedida, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    SelectedValuePath="Content"
+                    Height="30" Margin="0,0,0,6" >
+                    <ComboBoxItem Content="PZA" />
+                    <ComboBoxItem Content="LT" />
+                    <ComboBoxItem Content="MT" />
+                    <ComboBoxItem Content="KG" />
+                    <ComboBoxItem Content="SERV" />
+                </ComboBox>
+                
+                <TextBlock Text="Clasificacion:" Grid.Row="0" Grid.Column="0" 
+                           FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Clasificaciones}"
+          DisplayMemberPath="Descripcion"
+          SelectedValuePath="IdClasificacion"
+          SelectedValue="{Binding Clasificacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+          Height="30" Margin="0,0,0,12"/>
+
+                <TextBlock Text="SubClasificacion:" Grid.Row="0" Grid.Column="0" 
+                          FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding SubClasificaciones}"
+                        DisplayMemberPath="Descripcion"
+                        SelectedValuePath="IdSubclasificacion"
+                        SelectedValue="{Binding Subclasificacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Height="30" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Grupo:" Grid.Row="0" Grid.Column="0" 
+                        FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Grupos}"
+                        DisplayMemberPath="DescripcionGrupo"
+                        SelectedValuePath="IdGrupo"
+                        SelectedValue="{Binding Grupo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Height="30" Margin="0,0,0,16"/>
+
+                <Button Content="Registrar Material" 
+                        Command="{Binding RegistrarMaterialCommand}" 
+                        Style="{StaticResource BtnPrimary}"
+                        Height="36"
+                        HorizontalAlignment="Stretch"/>
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>

@@ -6,8 +6,7 @@
              xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.Requisiciones"
              mc:Ignorable="d" 
              xmlns:helpers="clr-namespace:Inventario.Desktop.Helpers"
-             xmlns:sys="clr-namespace:System;assembly=mscorlib"
-            d:DesignHeight="550" d:DesignWidth="950">
+             xmlns:sys="clr-namespace:System;assembly=mscorlib" d:DesignWidth="950" Height="1049">
     <UserControl.Resources>
         <helpers:TipoRequisicionToEnabledConverter x:Key="TipoRequisicionConverter"/>
     </UserControl.Resources>
@@ -25,7 +24,7 @@
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    
+
 
                     <TextBlock Text="TIPO DE REQUISICION" Grid.Row="2" Grid.Column="0" FontSize="18" FontWeight="Bold" Padding="10,40,30,4" HorizontalAlignment="Left"/>
                     <ComboBox SelectedValue="{Binding TipoRequiSeleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -37,7 +36,7 @@
                         <ComboBoxItem Content="REQUISICION PARA AGREGAR A STOCK" />
                         <ComboBoxItem Content="REQUISICION PARA HERRAMIENTAS" />
                         <ComboBoxItem Content="REQUISICION PARA OTROS" />
-                        
+
                     </ComboBox>
 
                     <TextBlock Text="GRADO DE PRIORIDAD" Grid.Row="2" Grid.Column="1" FontSize="18" FontWeight="Bold" Padding="10,40,30,4" HorizontalAlignment="Left"/>
@@ -234,14 +233,11 @@ Text="{Binding EmpresaSeleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyCha
                                           SelectedItem="{Binding UsuarioAutorizanteSeleccionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           Height="30"/>
                             </StackPanel>
+                            <Button Content="Generar Requisicion" Command="{Binding GenerarExcelCommand}"
+        Height="40" Background="#5F70E8" Foreground="White" FontWeight="Bold" FontSize="14"/>
                         </Grid>
                     </Grid>
                 </GroupBox>
-
-                <!-- BOTÓN GENERAR -->
-                <Button Content="Generar Requisicion" Command="{Binding GenerarExcelCommand}"
-                        Height="40" Background="#5F70E8" Foreground="White" FontWeight="Bold" FontSize="14"/>
-
             </StackPanel>
         </Border>
     </ScrollViewer>

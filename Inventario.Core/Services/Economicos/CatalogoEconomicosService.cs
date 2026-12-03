@@ -62,6 +62,57 @@ namespace Inventario.Core.Services.Economicos
             return resultado;
         }
 
+        public List<EconomicoMinimoDto> ObtenerMNACortos()
+        {
+            var resultado = _context.CatalogoEconomicos
+                .Where(e => e.IdGrupo == "MNA")
+                .Include(e => e.IdMarcaNavigation)
+                .Include(e => e.IdTipoEquipoNavigation)
+                .Select(e => new EconomicoMinimoDto
+                {
+                    IdEconomico = e.IdEconomico,
+                    Descripcion = e.Descripcion,
+                    IdMarca = e.IdMarca,
+                    NombreMarca = e.IdMarcaNavigation != null ? e.IdMarcaNavigation.NombreMarca : "Sin Marca",
+                    Modelo = e.Modelo,
+                    Serie = e.Serie,
+                    PeriodoFabricacion = e.PeriodoFabricacion,
+                    IdUbicacion = e.IdUbicacion,
+                    IdUbicacionNavigation = e.IdUbicacionNavigation,
+                    IdTipoEquipo = e.IdTipoEquipo,
+                    IdTipoEquipoNavigation = e.IdTipoEquipoNavigation,
+                    IdMarcaNavigation = e.IdMarcaNavigation,
+                    TipoSeguro = e.TipoSeguro
+                })
+                .ToList();
+            return resultado;
+        }
+
+        public CatalogoEconomico? ObtenerEconomicoResumido(string idEconomico)
+        {
+            if (string.IsNullOrWhiteSpace(idEconomico))
+                return null;
+
+            using var context = new InventarioContext();
+
+            return context.CatalogoEconomicos
+                .AsNoTracking()
+                .Include(e => e.IdMarcaNavigation)
+                .Include(e => e.MarcaMotorNavigation)
+                .Include(e => e.IdTipoEquipoNavigation)
+                .Include(e => e.IdGrupoNavigation)
+                .Include(e => e.IdUbicacionNavigation)
+                .Include(e => e.IdCombustibleNavigation)
+                .Include(e => e.IdPropietarioNavigation)
+                .Include(e => e.IdAdministradorNavigation)
+                .Include(e => e.IdEstatusNavigation)
+                .Include(e => e.IdOperadorNavigation)
+                .Include(e => e.IdResponsableNavigation)
+                .Include(e => e.EconomicosArchivos)
+                    .ThenInclude(ae => ae.IdArchivoNavigation)
+                .FirstOrDefault(e => e.IdEconomico == idEconomico);
+        }
+
         public List<EconomicoMinimoDto> ObtenerEconomicosCortosCompletos()
         {
             var resultado = _context.CatalogoEconomicos
