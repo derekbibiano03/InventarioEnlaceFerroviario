@@ -10,7 +10,7 @@
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Icon="/Resources/icono.ico"
-        Title="Inventario Maquinaria VERSION 1.13.6" Height="450" Width="800">
+        Title="Inventario Maquinaria VERSION 1.13.7" Height="450" Width="800">
     <Window.Resources>
         <converters:RolToVisibilityConverter x:Key="RolToVisibilityConverter"/>
     </Window.Resources>
@@ -97,7 +97,7 @@
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="VER SERVICIOS REALIZADOS" Tag="VerServicios" Click="MenuItem_Click"/>
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="REGISTRAR NUEVO SERVICIO" Tag="HistServ" Click="MenuItem_Click" Visibility="{Binding PlacementTarget.DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2}"/>
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="VER SERVICIOS CABEZAL" Tag="VerHistServCab" Click="MenuItem_Click" Visibility="{Binding PlacementTarget.DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2}"/>
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="REGISTRAR SERVICIO CABEZAL" Tag="HistServCab" Click="MenuItem_Click" Visibility="{Binding PlacementTarget.DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2}"/>
+                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="REG. SER. CABEZAL - CALZADOR - PINZA" Tag="HistServCab" Click="MenuItem_Click" Visibility="{Binding PlacementTarget.DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2}"/>
 
                                 </ContextMenu>
                             </Button.ContextMenu>
