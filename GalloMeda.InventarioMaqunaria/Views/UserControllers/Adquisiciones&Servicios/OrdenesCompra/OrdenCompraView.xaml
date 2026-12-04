@@ -150,7 +150,7 @@
                 <GroupBox Header="Observaciones" FontWeight="Bold" Margin="0,0,0,15">
                     <StackPanel Margin="10">
                         <TextBlock Text="Comentarios / Observaciones:" Margin="0,0,0,3"/>
-                        <TextBox Text="{Binding Observaciones, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" Padding="5"/>
+                        <TextBox Text="{Binding ObservacionesOC, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" Padding="5"/>
                     </StackPanel>
                 </GroupBox>
 

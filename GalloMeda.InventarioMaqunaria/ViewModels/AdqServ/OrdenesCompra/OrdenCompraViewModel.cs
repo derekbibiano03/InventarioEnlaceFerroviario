@@ -90,11 +90,11 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             }
         }
 
-        private string? _observaciones;
-        public string? Observaciones
+        private string? _observacionesOC;
+        public string? ObservacionesOC
         {
-            get => _observaciones;
-            set { _observaciones = value; OnPropertyChanged(); }
+            get => _observacionesOC;
+            set { _observacionesOC = value; OnPropertyChanged(); }
         }
 
         private string? _idRequisicionTexto;
@@ -351,35 +351,6 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             {
                 ConceptosRequisicion.Add(item);
             }
-
-            var obs = LeerObservacionesDesdeExcel(rutaArchivoExcel);
-            if (!string.IsNullOrWhiteSpace(obs))
-            {
-                Observaciones = obs;
-            }
-        }
-
-        private string? LeerObservacionesDesdeExcel(string rutaArchivoExcel)
-        {
-            if (string.IsNullOrWhiteSpace(rutaArchivoExcel) || !File.Exists(rutaArchivoExcel))
-                return null;
-
-            using var stream = new FileStream(rutaArchivoExcel, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var workbook = new XLWorkbook(stream);
-            var hoja = workbook.Worksheets.First();
-            int ultimaFila = hoja.LastRowUsed()?.RowNumber() ?? 0;
-
-            for (int fila = 1; fila <= ultimaFila; fila++)
-            {
-                string etiqueta = hoja.Cell(fila, 1).GetString().Trim();
-                if (etiqueta.StartsWith("Observaciones", StringComparison.OrdinalIgnoreCase) && fila + 1 <= ultimaFila)
-                {
-                    string textoObs = hoja.Cell(fila + 1, 1).GetString().Trim();
-                    return string.IsNullOrWhiteSpace(textoObs) ? null : textoObs;
-                }
-            }
-
-            return null;
         }
 
         private void EjecutarEliminarConcepto(object? parametro)
@@ -755,7 +726,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     ws.Cell(filaObservaciones, 5).Value = "ENTREGAR EN:";
                     var rangoObservaciones = ws.Range(filaObservacionesBaja, 5, filaObservacionesBaja + 5, 7);
                     rangoObservaciones.Merge();
-                    rangoObservaciones.FirstCell().Value = Observaciones ?? string.Empty;
+                    rangoObservaciones.FirstCell().Value = ObservacionesOC ?? string.Empty;
                     rangoObservaciones.Style.Alignment.WrapText = true;
                     rangoObservaciones.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
 
@@ -830,7 +801,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                 }
 
                 //if (exito)
-                //{
+                // {
                 //    var saveFileDialog = new System.Windows.Forms.SaveFileDialog
                 //    {
                 //        Filter = "Excel Files|*.xlsx",
