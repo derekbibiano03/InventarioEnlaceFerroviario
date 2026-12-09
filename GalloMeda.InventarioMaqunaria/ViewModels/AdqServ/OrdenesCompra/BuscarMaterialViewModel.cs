@@ -175,6 +175,8 @@ namespace Inventario.Desktop.ViewModels
 
         private void EjecutarRegistrarMaterial()
         {
+            if (string.IsNullOrWhiteSpace(GrupoNew))
+                throw new Exception("El campo 'Grupo' es obligatorio.");
             try
             {
                 if (string.IsNullOrWhiteSpace(DescripcionCortaNew))

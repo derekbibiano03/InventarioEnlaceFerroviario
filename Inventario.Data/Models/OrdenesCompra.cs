@@ -23,6 +23,8 @@ public partial class OrdenesCompra
 
     public string? ArchivoOrdenCompra { get; set; }
     public string? ArchivoReq { get; set; }
+    public string? Estatus { get; set; }
+    public string? GradoPrioridad { get; set; }
 
     public int? Consecutivo { get; set; }
 

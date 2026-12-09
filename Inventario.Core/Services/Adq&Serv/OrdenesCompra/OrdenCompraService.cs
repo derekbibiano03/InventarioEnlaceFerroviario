@@ -121,7 +121,8 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
                         IdProveedor = idProveedor,
                         Empresa = empresa.Trim(),
                         NoCotizacion = noCotizacion,
-                        ArchivoOrdenCompra = nombreArchivoRemoto
+                        ArchivoOrdenCompra = nombreArchivoRemoto,
+                        Estatus = "EN ESPERA DE SER ATENDIDA"
                     };
 
                     context.OrdenesCompras.Add(nuevaOrdenCompra);
@@ -220,6 +221,8 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
                             IdOrdenCompra = r.IdOrdenCompra,
                             IdRequisicion = r.IdRequisicion,
                             Empresa = r.Empresa,
+                            Estatus = r.Estatus,
+                            GradoPrioridad = r.IdRequisicionNavigation != null ? r.IdRequisicionNavigation.GradoPrioridad : null,
                             Ubicacion = r.IdUbicacionNavigation != null ? r.IdUbicacionNavigation.Ubicacion : "N/A",
                             Proveedor = r.IdProveedorNavigation != null ? r.IdProveedorNavigation.RazonSocial : "SIN IDENTIFICAR",
                             NoCotizacion = r.NoCotizacion,
@@ -280,7 +283,7 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
                 }
 
                 string archivoLimpio = nombreArchivoRemoto.Replace("\\", "/").TrimStart('/');
-                string directorioLimpio = _directorioRemotoOrdenesCompra.TrimEnd('/');
+                string directorioLimpio = _directorioRemotoRequisiciones.TrimEnd('/');
                 string urlRemota = $"{_hostFtp.TrimEnd('/')}/{directorioLimpio}/{archivoLimpio}";
                 string soloNombreArchivo = Path.GetFileName(nombreArchivoRemoto);
                 string rutaLocalTemporal = Path.Combine(Path.GetTempPath(), soloNombreArchivo);
@@ -376,6 +379,24 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
                     })
                     .ToListAsync();
             }
+        }
+
+        public void DescargarArchivoPorFtp(string nombreArchivoRemoto, bool esRequisicion, string rutaDestinoLocal)
+        {
+            if (string.IsNullOrWhiteSpace(nombreArchivoRemoto))
+                throw new ArgumentException("El nombre del archivo remoto es nulo o está vacío.", nameof(nombreArchivoRemoto));
+
+            if (string.IsNullOrWhiteSpace(rutaDestinoLocal))
+                throw new ArgumentException("La ruta de destino local es obligatoria.", nameof(rutaDestinoLocal));
+
+            string directorioBase = esRequisicion ? _directorioRemotoRequisiciones : _directorioRemotoOrdenesCompra;
+            string archivoLimpio = nombreArchivoRemoto.Replace("\\", "/").TrimStart('/');
+            string directorioLimpio = directorioBase.TrimEnd('/');
+            string urlRemota = $"{_hostFtp.TrimEnd('/')}/{directorioLimpio}/{archivoLimpio}";
+
+            using WebClient client = new WebClient();
+            client.Credentials = new NetworkCredential(_usuarioFtp, _contrasenaFtp);
+            client.DownloadFile(urlRemota, rutaDestinoLocal);
         }
 
     }

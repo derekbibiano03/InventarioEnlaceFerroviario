@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using Microsoft.EntityFrameworkCore;
 using Inventario.Desktop.ViewModels.EconomicosViewModel.InfoEconomico;
+using System.IO;
 
 
 namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
@@ -22,9 +23,15 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
+        public ICommand VerExcelOCCommand { get; }
+        public ICommand DescargarExcelOCCommand { get; }
+        public ICommand VerExcelReqCommand { get; }
+        public ICommand DescargarExcelReqCommand { get; }
+
         private bool _isResetting = false;
 
         private string _busquedaUbicacion = string.Empty;
+        private string _busquedaIdRequisicion = string.Empty;
         private string _busquedaEmpresa = string.Empty;
         private string _busquedaProveedor = string.Empty;
         private string _busquedaNoCotizacion = string.Empty;
@@ -50,10 +57,12 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
 
         private Dictionary<string, bool> _estadosUbicacion = new();
         private Dictionary<string, bool> _estadosEmpresa = new();
+        private Dictionary<string, bool> _estadosIdRequisicion = new();
         private Dictionary<string, bool> _estadosProveedor = new();
         private Dictionary<string, bool> _estadosNoCotizacion = new();
 
         public ObservableCollection<OpcionFiltroCheckbox> FiltroUbicacionOpciones { get; set; } = new();
+        public ObservableCollection<OpcionFiltroCheckbox> FiltroIdRequisicionOpciones { get; set; } = new();
         public ObservableCollection<OpcionFiltroCheckbox> FiltroEmpresaOpciones { get; set; } = new();
         public ObservableCollection<OpcionFiltroCheckbox> FiltroProveedorOpciones { get; set; } = new();
         public ObservableCollection<OpcionFiltroCheckbox> FiltroNoCotizacionOpciones { get; set; } = new();
@@ -62,6 +71,12 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         {
             get => _busquedaUbicacion;
             set { _busquedaUbicacion = value; OnPropertyChanged(); FiltrarListaCheckboxes(FiltroUbicacionOpciones, _busquedaUbicacion); }
+        }
+
+        public string BusquedaIdRequisicion
+        {
+            get => _busquedaIdRequisicion;
+            set { _busquedaIdRequisicion = value; OnPropertyChanged(); FiltrarListaCheckboxes(FiltroIdRequisicionOpciones, _busquedaIdRequisicion); }
         }
 
         public string BusquedaEmpresa
@@ -98,7 +113,84 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             VistaOC = CollectionViewSource.GetDefaultView(OrdenesCompra);
             VistaOC.Filter = FiltroEjecucion;
 
+            VerExcelOCCommand = new RelayCommand(param => AbrirExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: false));
+            DescargarExcelOCCommand = new RelayCommand(param => DescargarExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: false));
+            VerExcelReqCommand = new RelayCommand(param => AbrirExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: true));
+            DescargarExcelReqCommand = new RelayCommand(param => DescargarExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: true));
+            VerExcelCommand = VerExcelOCCommand;
+
             _ = CargarTodasOrdenesCompraAsync();
+        }
+
+        private void AbrirExcelFila(Data.Models.OrdenesCompra? fila, bool esRequisicion)
+        {
+            try
+            {
+                var oc = fila ?? OrdenCompraSeleccionada;
+                if (oc == null)
+                {
+                    MessageBox.Show("Seleccione un registro de la lista.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string? nombreArchivo = esRequisicion ? oc.ArchivoReq : oc.ArchivoOrdenCompra;
+                if (string.IsNullOrWhiteSpace(nombreArchivo))
+                {
+                    MessageBox.Show(esRequisicion
+                        ? "La requisición no tiene archivo Excel asociado."
+                        : "La orden de compra no tiene archivo Excel asociado.",
+                        "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (esRequisicion)
+                    _ocService.DescargarYAbrirArchivoExcelRequisicion(nombreArchivo);
+                else
+                    _ocService.DescargarYAbrirArchivoExcelOrdenCompra(nombreArchivo);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al abrir el archivo Excel:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void DescargarExcelFila(Data.Models.OrdenesCompra? fila, bool esRequisicion)
+        {
+            try
+            {
+                var oc = fila ?? OrdenCompraSeleccionada;
+                if (oc == null)
+                {
+                    MessageBox.Show("Seleccione un registro de la lista.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string? nombreArchivo = esRequisicion ? oc.ArchivoReq : oc.ArchivoOrdenCompra;
+                if (string.IsNullOrWhiteSpace(nombreArchivo))
+                {
+                    MessageBox.Show(esRequisicion
+                        ? "La requisición no tiene archivo Excel para descargar."
+                        : "La orden de compra no tiene archivo Excel para descargar.",
+                        "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var dialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "Excel Files (*.xlsx)|*.xlsx|Todos los archivos (*.*)|*.*",
+                    FileName = Path.GetFileName(nombreArchivo)
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    _ocService.DescargarArchivoPorFtp(nombreArchivo, esRequisicion, dialog.FileName);
+                    MessageBox.Show("Archivo descargado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al descargar el archivo Excel:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         public async Task CargarTodasOrdenesCompraAsync()
@@ -132,6 +224,12 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             if (ubicacionesSeleccionadas.Any())
             {
                 resultado = resultado && !string.IsNullOrEmpty(oc.Ubicacion) && ubicacionesSeleccionadas.Contains(oc.Ubicacion);
+            }
+
+            var idRequisicionesSeleccionadas = _estadosIdRequisicion.Where(x => x.Value).Select(x => x.Key).ToList();
+            if (idRequisicionesSeleccionadas.Any())
+            {
+                resultado = resultado && !string.IsNullOrEmpty(oc.IdRequisicion) && idRequisicionesSeleccionadas.Contains(oc.IdRequisicion);
             }
 
             var empresasSeleccionadas = _estadosEmpresa.Where(x => x.Value).Select(x => x.Key).ToList();
@@ -178,6 +276,24 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     });
                 }
                 FiltrarListaCheckboxes(FiltroUbicacionOpciones, BusquedaUbicacion);
+            }
+
+            if (columnaExcluida != "IDREQUISICION")
+            {
+                var visibles = itemsVisibles.Select(e => e.IdRequisicion).Where(u => !string.IsNullOrEmpty(u)).Distinct().ToList();
+                FiltroIdRequisicionOpciones.Clear();
+                var aMostrar = _estadosIdRequisicion.Where(x => x.Value).Select(x => x.Key).Union(visibles).OrderBy(x => x);
+                foreach (var req in aMostrar)
+                {
+                    _estadosIdRequisicion.TryAdd(req, false);
+                    FiltroIdRequisicionOpciones.Add(new OpcionFiltroCheckbox
+                    {
+                        Nombre = req,
+                        IsChecked = _estadosIdRequisicion[req],
+                        AlCambiarSeleccion = () => NotificarCheckboxCambiadoTexto("IDREQUISICION", req)
+                    });
+                }
+                FiltrarListaCheckboxes(FiltroIdRequisicionOpciones, BusquedaIdRequisicion);
             }
 
             if (columnaExcluida != "EMPRESA")
@@ -241,6 +357,9 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         {
             if (_isResetting) return;
 
+            if (columnaOrigen == "IDREQUISICION" && FiltroIdRequisicionOpciones.FirstOrDefault(x => x.Nombre == claveTexto) is var optReq && optReq != null)
+                _estadosIdRequisicion[claveTexto] = optReq.IsChecked;
+
             if (columnaOrigen == "UBICACION" && FiltroUbicacionOpciones.FirstOrDefault(x => x.Nombre == claveTexto) is var optUbi && optUbi != null)
                 _estadosUbicacion[claveTexto] = optUbi.IsChecked;
 
@@ -288,16 +407,20 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             _busquedaEmpresa = string.Empty;
             _busquedaProveedor = string.Empty;
             _busquedaNoCotizacion = string.Empty;
+            _busquedaIdRequisicion = string.Empty;
+            
 
             OnPropertyChanged(nameof(BusquedaUbicacion));
             OnPropertyChanged(nameof(BusquedaEmpresa));
             OnPropertyChanged(nameof(BusquedaProveedor));
             OnPropertyChanged(nameof(BusquedaNoCotizacion));
-
+            OnPropertyChanged(nameof(BusquedaIdRequisicion));
+            
             _estadosUbicacion.Clear();
             _estadosEmpresa.Clear();
             _estadosProveedor.Clear();
             _estadosNoCotizacion.Clear();
+            _estadosIdRequisicion.Clear();
 
             _isResetting = false;
 

@@ -742,7 +742,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     ws.Cell(filaFirmas, 5).Value = "___________________________________";
 
                     filaFirmas++;
-                    ws.Cell(filaFirmas, 2).Value = $"Firma Solicitante: {App.Session?.NombreCompleto}";
+                    ws.Cell(filaFirmas, 2).Value = $"Compras y Adquisiciones: {App.Session?.NombreCompleto}";
                     ws.Cell(filaFirmas, 5).Value = $"Firma Autorizador: {Contacto}";
                     ws.Cell(filaFirmas, 2).Style.Font.Bold = true;
                     ws.Cell(filaFirmas, 5).Style.Font.Bold = true;

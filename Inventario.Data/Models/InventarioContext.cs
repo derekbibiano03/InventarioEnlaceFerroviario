@@ -103,6 +103,8 @@ public partial class InventarioContext : DbContext
         }
     }
 
+    //reguladora, camionetas, enviar equipo samsara con mauricio e instalarlo (confirmar con el ingeniero bruno), .
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
@@ -1009,6 +1011,9 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.Empresa)
                 .HasMaxLength(5)
                 .HasColumnName("empresa");
+            entity.Property(e => e.Estatus)
+                .HasMaxLength(5)
+                .HasColumnName("estatus");
             entity.Property(e => e.IdProveedor).HasColumnName("id_proveedor");
             entity.Property(e => e.IdRequisicion)
                 .HasMaxLength(100)

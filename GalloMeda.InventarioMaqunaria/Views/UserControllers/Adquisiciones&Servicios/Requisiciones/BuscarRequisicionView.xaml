@@ -49,6 +49,7 @@
                         <DataTrigger Binding="{Binding GradoPrioridad}" Value="URGENTE">
                             <Setter Property="Background" Value="#BA0000"/>
                             <Setter Property="Foreground" Value="#000000"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
                         </DataTrigger>
 
                         <MultiDataTrigger>
