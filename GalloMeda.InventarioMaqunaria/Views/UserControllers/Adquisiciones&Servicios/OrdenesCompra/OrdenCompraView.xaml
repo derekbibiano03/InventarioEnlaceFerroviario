@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra"
              mc:Ignorable="d"
-             d:DesignWidth="800" d:DesignHeight="900">
+             d:DesignHeight="450" d:DesignWidth="800">
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   CanContentScroll="False">
@@ -18,8 +18,6 @@
 
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -48,7 +46,6 @@
                                   SelectedValuePath="IdUbicacion"
                                   SelectedValue="{Binding IdUbicacionSeleccionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                   Height="30" Margin="0,0,0,15"/>
-
                     </StackPanel>
 
                     <StackPanel Grid.Row="0" Grid.Column="2" Margin="5">
@@ -56,71 +53,71 @@
                         <TextBox Text="{Binding RefProveedor, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="5">
+                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="5">
                         <TextBlock Text="RAZON SOCIAL:" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding RazonSocial, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="3" Grid.Column="1" Margin="5">
+                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="5">
                         <TextBlock Text="ATENCION A" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="3" Grid.Column="2" Margin="5">
+                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="5">
                         <TextBlock Text="DIRECCION:" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding DireccionCompleta, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="4" Grid.Column="0" Margin="5">
+                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="5">
                         <TextBlock Text="TELEFONO (S)" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="4" Grid.Column="1" Margin="5">
+                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="5">
                         <TextBlock Text="CORREO ELECTRONICO" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding CorreoElectronico, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="5" Grid.Column="0" Margin="5">
+                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="5">
                         <TextBlock Text="EMPRESA A FACTURAR" Margin="0,0,0,3"/>
                         <ComboBox SelectedValue="{Binding EmpresaSeleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    SelectedValuePath="Tag" Width="225" Height="25" HorizontalAlignment="Left" Margin="0,10,0,15">
+                                  SelectedValuePath="Tag" Width="225" Height="25" HorizontalAlignment="Left" Margin="0,10,0,15">
                             <ComboBoxItem Content="CONSTRUCTORA GALLO MEDA" Tag="CGM" />
                             <ComboBoxItem Content="OX TRANSPORTE Y LOGISTICA" Tag="OX" />
                         </ComboBox>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="5" Grid.Column="2" Margin="5">
+                    <StackPanel Grid.Row="3" Grid.Column="2" Margin="5">
                         <TextBlock Text="RETENCION / ISR (%)" Margin="0,0,0,3"/>
                         <TextBox Margin="0,10,0,15" Text="{Binding Retencion, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="6" Grid.Column="0" Margin="5">
+                    <StackPanel Grid.Row="4" Grid.Column="0" Margin="5">
                         <TextBlock Text="RAZON SOCIAL" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding RazonSocialEmpresa, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="6" Grid.Column="1" Margin="5">
+                    <StackPanel Grid.Row="4" Grid.Column="1" Margin="5">
                         <TextBlock Text="DIRECCION" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding DireccionCompletaEmpresa, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="6" Grid.Column="2" Margin="5">
+                    <StackPanel Grid.Row="4" Grid.Column="2" Margin="5">
                         <TextBlock Text="RFC" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding Rfc, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="7" Grid.Column="0" Margin="5">
+                    <StackPanel Grid.Row="5" Grid.Column="0" Margin="5">
                         <TextBlock Text="REGIMEN FISCAL" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding RegimenFiscal, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="7" Grid.Column="1" Margin="5">
+                    <StackPanel Grid.Row="5" Grid.Column="1" Margin="5">
                         <TextBlock Text="USO DE CFDI" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding UsoCfdi, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="7" Grid.Column="2" Margin="5">
+                    <StackPanel Grid.Row="5" Grid.Column="2" Margin="5">
                         <TextBlock Text="FORMA DE PAGO" Margin="0,0,0,3"/>
                         <TextBox Text="{Binding FormaPago, UpdateSourceTrigger=PropertyChanged}" Padding="3" VerticalContentAlignment="Center"/>
                     </StackPanel>
@@ -166,8 +163,16 @@
                         </DataGrid>
                     </StackPanel>
                 </GroupBox>
-                <Button Content="Generar Requisicion" Command="{Binding GenerarExcelCommand}"
-Height="40" Background="#5F70E8" Foreground="White" FontWeight="Bold" FontSize="14"/>
+
+                <TextBlock Text="TIPO DE COMPRA" Margin="0,0,0,3"/>
+                <ComboBox SelectedValue="{Binding TipoOcSeleccionada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedValuePath="Tag" Width="225" Height="25" HorizontalAlignment="Left" Margin="0,10,0,15">
+                    <ComboBoxItem Content="PARCIAL" Tag="PAR" />
+                    <ComboBoxItem Content="COMPLETA" Tag="COM" />
+                </ComboBox>
+
+                <Button Content="Generar Orden de Compra" Command="{Binding GenerarExcelCommand}"
+                        Height="40" Background="#5F70E8" Foreground="White" FontWeight="Bold" FontSize="14"/>
             </StackPanel>
         </Border>
     </ScrollViewer>

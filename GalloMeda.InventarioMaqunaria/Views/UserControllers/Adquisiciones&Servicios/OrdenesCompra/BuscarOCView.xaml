@@ -1,0 +1,189 @@
+﻿<UserControl x:Class="Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra.BuscarOCView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra"
+             xmlns:converters="clr-namespace:Inventario.Desktop.Helpers"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <converters:RolToVisibilityConverter x:Key="RolToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Barra superior -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+            <Button Content="Limpiar Filtros" 
+                    Command="{Binding LimpiarFiltrosCommand}" 
+                    Padding="10,5"/>
+
+            <Button Content="Ver Excel OC" 
+                    Command="{Binding VerExcelCommand}" 
+                    Padding="10,5"
+                    Margin="10,0,0,0"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding VistaOC}" 
+                  SelectedItem="{Binding OrdenCompraSeleccionada, Mode=TwoWay}"
+                  AutoGenerateColumns="False" 
+                  CanUserAddRows="False" 
+                  IsReadOnly="True"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Background="White"
+                  BorderBrush="#CCCCCC"
+                  BorderThickness="1"
+                  RowHeight="32"
+                  AlternatingRowBackground="#F9F9F9">
+
+            <DataGrid.Columns>
+                <!-- 1. No. Orden de Compra -->
+                <DataGridTextColumn Header="No. Orden Compra" Width="Auto" Binding="{Binding IdOrdenCompra}"/>
+
+                <!-- 2. No. Requisición -->
+                <DataGridTextColumn Header="No. Requisición" Width="Auto" Binding="{Binding IdRequisicion}"/>
+
+                <!-- 3. Empresa (con filtro) -->
+                <DataGridTemplateColumn Width="Auto">
+                    <DataGridTemplateColumn.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Empresa" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <Menu Background="Transparent">
+                                <MenuItem Header="▼">
+                                    <StackPanel Width="180" Margin="5">
+                                        <TextBox Text="{Binding DataContext.BusquedaEmpresa, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" 
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                        <ItemsControl ItemsSource="{Binding DataContext.FiltroEmpresaOpciones, RelativeSource={RelativeSource AncestorType=DataGrid}}" MaxHeight="150">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Nombre}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="2"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </MenuItem>
+                            </Menu>
+                        </StackPanel>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Empresa}" VerticalAlignment="Center" Margin="5,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 4. Ubicación (con filtro) -->
+                <DataGridTemplateColumn Width="Auto">
+                    <DataGridTemplateColumn.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Ubicación" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <Menu Background="Transparent">
+                                <MenuItem Header="▼">
+                                    <StackPanel Width="180" Margin="5">
+                                        <TextBox Text="{Binding DataContext.BusquedaUbicacion, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" 
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                        <ItemsControl ItemsSource="{Binding DataContext.FiltroUbicacionOpciones, RelativeSource={RelativeSource AncestorType=DataGrid}}" MaxHeight="150">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Nombre}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="2"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </MenuItem>
+                            </Menu>
+                        </StackPanel>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Ubicacion}" VerticalAlignment="Center" Margin="5,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 5. Proveedor (con filtro) -->
+                <DataGridTemplateColumn Width="Auto">
+                    <DataGridTemplateColumn.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Proveedor" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <Menu Background="Transparent">
+                                <MenuItem Header="▼">
+                                    <StackPanel Width="180" Margin="5">
+                                        <TextBox Text="{Binding DataContext.BusquedaProveedor, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" 
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                        <ItemsControl ItemsSource="{Binding DataContext.FiltroProveedorOpciones, RelativeSource={RelativeSource AncestorType=DataGrid}}" MaxHeight="150">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Nombre}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="2"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </MenuItem>
+                            </Menu>
+                        </StackPanel>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Proveedor}" VerticalAlignment="Center" Margin="5,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 6. No. Cotización (con filtro) -->
+                <DataGridTemplateColumn Width="Auto">
+                    <DataGridTemplateColumn.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="No. Cotización" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <Menu Background="Transparent">
+                                <MenuItem Header="▼">
+                                    <StackPanel Width="180" Margin="5">
+                                        <TextBox Text="{Binding DataContext.BusquedaNoCotizacion, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" 
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                        <ItemsControl ItemsSource="{Binding DataContext.FiltroNoCotizacionOpciones, RelativeSource={RelativeSource AncestorType=DataGrid}}" MaxHeight="150">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox Content="{Binding Nombre}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="2"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </MenuItem>
+                            </Menu>
+                        </StackPanel>
+                    </DataGridTemplateColumn.Header>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding NoCotizacion}" VerticalAlignment="Center" Margin="5,0"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 7. Archivo OC -->
+                <DataGridTextColumn Header="Archivo OC" Width="Auto" Binding="{Binding ArchivoOrdenCompra}"/>
+
+                <!-- 8. Archivo Req. -->
+                <DataGridTextColumn Header="Archivo Req." Width="Auto" Binding="{Binding ArchivoReq}"/>
+
+                <!-- 9. Acción rápida por fila -->
+                <DataGridTemplateColumn Header="Acciones" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Abrir Excel"
+                                    Command="{Binding DataContext.VerExcelCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    Padding="8,2"
+                                    Margin="4,2"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

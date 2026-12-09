@@ -1,5 +1,4 @@
 ﻿using ClosedXML.Excel;
-using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using GalloMeda.InventarioMaqunaria;
 using Inventario.Core.DTOs.Materiales;
 using Inventario.Core.Services.Adq_Serv.AdquisicionService;
@@ -20,8 +19,6 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
-using MessageBox = System.Windows.MessageBox;
-using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 
 namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
 {
@@ -122,6 +119,21 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     _proveedorSeleccionado = value;
                     OnPropertyChanged();
                     ActualizarDatosProveedor();
+                }
+            }
+        }
+
+        private string? _tipoOcSeleccionada;
+        public string? TipoOcSeleccionada
+        {
+            get => _tipoOcSeleccionada;
+            set
+            {
+                if (_tipoOcSeleccionada != value)
+                {
+                    _tipoOcSeleccionada = value;
+                    OnPropertyChanged();
+                    ActualizarDatosEmpresa();
                 }
             }
         }
@@ -260,14 +272,15 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         }
 
         public OrdenCompraViewModel(InventarioContext context, string idRequisicion,
-                                    AdquisicionService adqService, LogsService logs,
-                                    UbicacionProyeectoService ubiService, OrdenCompraService ordenCompService,
-                                    IServiceScopeFactory? scopeFactory = null)
+                            AdquisicionService adqService, LogsService logs,
+                            UbicacionProyeectoService ubiService, OrdenCompraService ordenCompService,
+                            IServiceScopeFactory scopeFactory)
         {
             _contexto = context ?? throw new ArgumentNullException(nameof(context));
             _idRequisicion = idRequisicion;
             _adqService = adqService ?? throw new ArgumentNullException(nameof(adqService));
             _ordenCompService = ordenCompService ?? throw new ArgumentNullException(nameof(ordenCompService));
+            _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
             IdRequisicionTexto = idRequisicion;
 
             _UbiService = new UbicacionProyeectoService(context);
@@ -479,6 +492,12 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         {
             try
             {
+                if (ProveedorSeleccionado == null)
+                {
+                    MessageBox.Show("Seleccione un proveedor para la orden de compra.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
                 var siglas = _UbiService.ObtenerSiglas(IdUbicacionSeleccionado);
                 var nombreUbicacion = _UbiService.ObtenerNombreUbi(IdUbicacionSeleccionado);
                 if (string.IsNullOrEmpty(EmpresaSeleccionada))
@@ -493,28 +512,15 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     return;
                 }
 
-                int idUbicacionReal = Ubicaciones.FirstOrDefault(u => u.Siglas == UbicacionSeleccionada)?.IdUbicacion ?? 0;
+                int idUbicacionReal = Ubicaciones.FirstOrDefault(u => u.IdUbicacion == IdUbicacionSeleccionado)?.IdUbicacion ?? 0;
                 int siguienteConsecutivo = 0;
 
-                // Consulta segura abriendo un ámbito temporal para calcular el consecutivo exacto
-                if (_scopeFactory != null)
+                using (var scope = _scopeFactory.CreateScope())
                 {
-                    using (var scope = _scopeFactory.CreateScope())
-                    {
-                        var contextoTemporal = scope.ServiceProvider.GetRequiredService<InventarioContext>();
-                        int ultimoConsecutivoTemp = contextoTemporal.Requisiciones
-                            .Where(r => r.Empresa == EmpresaSeleccionada && r.IdUbicacion == idUbicacionReal)
-                            .Select(r => (int?)r.Consecutivo)
-                            .Max() ?? 0;
-
-                        siguienteConsecutivo = ultimoConsecutivoTemp + 1;
-                    }
-                }
-                else
-                {
-                    int ultimoConsecutivoTemp = _contexto.Requisiciones
-                        .Where(r => r.Empresa == EmpresaSeleccionada && r.IdUbicacion == idUbicacionReal)
-                        .Select(r => (int?)r.Consecutivo)
+                    var contextoTemporal = scope.ServiceProvider.GetRequiredService<InventarioContext>();
+                    int ultimoConsecutivoTemp = contextoTemporal.OrdenesCompras
+                        .Where(o => o.Empresa == EmpresaSeleccionada && o.IdUbicacion == idUbicacionReal)
+                        .Select(o => (int?)o.Consecutivo)
                         .Max() ?? 0;
 
                     siguienteConsecutivo = ultimoConsecutivoTemp + 1;
@@ -777,45 +783,60 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
 
                     workbook.SaveAs(rutaTemporal);
                 }
-
-                //bool exito = _ordenCompService.NuevaOrdenCompra(
-                //    idRequiscion: IdRequisicionTexto,
-                //    idUbicacionReal: IdUbicacionSeleccionado,
-                //    idProveedor: ProveedorSeleccionado.IdProveedor,
-                //    empresa: EmpresaSeleccionada,
-                //    noCotizacion: RefProveedor,
-                //    rutaArchivoLocal: rutaTemporal,
-                //    nombreArchivoRemoto: nombreArchivoRemoto
-                //);
-
-                var saveFileDialog = new SaveFileDialog
+                if (_tipoOcSeleccionada == null)
                 {
-                    Filter = "Excel Files|*.xlsx",
-                    FileName = nombreArchivoRemoto
-                };
-
-                if (saveFileDialog.ShowDialog() == true)
-                {
-                    File.Copy(rutaTemporal, saveFileDialog.FileName, overwrite: true);
-                    MessageBox.Show($"Excel generado y guardado exitosamente. LA UBICACIONN ES {IdUbicacionSeleccionado}", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Se debe seleccionar si la requisicion se liquidara de manera parcial o completa.", "Validación", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
                 }
 
-                //if (exito)
-                // {
-                //    var saveFileDialog = new System.Windows.Forms.SaveFileDialog
-                //    {
-                //        Filter = "Excel Files|*.xlsx",
-                //        FileName = nombreArchivoRemoto
-                //    };
+                bool exito = _ordenCompService.NuevaOrdenCompra(
+                    idRequisicion: IdRequisicionTexto,
+                    idUbicacion: IdUbicacionSeleccionado,
+                    idProveedor: ProveedorSeleccionado.IdProveedor,
+                    empresa: EmpresaSeleccionada,
+                    noCotizacion: RefProveedor,
+                    rutaArchivoLocal: rutaTemporal,
+                    nombreArchivoRemoto: nombreArchivoRemoto,
+                    out string idOrdenCompraGenerada
+                );
 
-                //    MessageBox.Show("Requisición guardada en el servidor FTP y en la base de datos exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
-                //    RequisicionRegistrada?.Invoke(this, EventArgs.Empty);
-                //}
+                if (exito)
+                {
+                    _ordenCompService.GuardarDetallesOrdenCompra(idOrdenCompraGenerada, Detalles);
+                    var saveFileDialog = new SaveFileDialog
+                    {
+                        Filter = "Excel Files|*.xlsx",
+                        FileName = nombreArchivoRemoto
+                    };
+
+                    if (saveFileDialog.ShowDialog() == true)
+                    {
+                        File.Copy(rutaTemporal, saveFileDialog.FileName, overwrite: true);
+                    }
+
+                    if (_tipoOcSeleccionada == "COM")
+                    {
+                        _adqService.LiquidarRequisicionAsync(IdRequisicionTexto);
+                    }
+                    if (_tipoOcSeleccionada == "PAR")
+                    {
+                        _adqService.LiquidarProcesoRequisicionAsync(IdRequisicionTexto);
+                    }
+                    
+                    MessageBox.Show("Orden de compra guardada en el servidor FTP y en la base de datos exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
             }
             catch (Exception ex)
             {
-                string mensajeReal = ex.InnerException?.Message ?? ex.Message;
-                MessageBox.Show($"Ocurrió un error al procesar la requisición: {mensajeReal}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                var sb = new System.Text.StringBuilder();
+                Exception? actual = ex;
+                while (actual != null)
+                {
+                    sb.AppendLine(actual.Message);
+                    actual = actual.InnerException;
+                }
+
+                MessageBox.Show($"Error al guardar la orden de compra:\n{sb}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

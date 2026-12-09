@@ -4,7 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Economicos.Servicios"
-             mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="950">
+             mc:Ignorable="d"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             d:DesignWidth="1280" d:DesignHeight="950">
     <UserControl.Resources>
         <Style x:Key="LabelStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -87,13 +90,15 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="#F4F6F9">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Grid Background="#F4F6F9" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
             <Border Background="White" 
                     CornerRadius="10" 
-                    Margin="24" 
+                    Margin="20" 
                     Padding="28" 
-                    MaxWidth="920" 
                     HorizontalAlignment="Stretch" 
                     VerticalAlignment="Top">
                 <Border.Effect>
@@ -194,7 +199,7 @@
 
                                     <!-- Contenedor del Canvas -->
                                     <Border Grid.Column="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6" Padding="8">
-                                        <Viewbox Stretch="Uniform" MaxHeight="340">
+                                        <Viewbox Stretch="Uniform" MaxHeight="360">
                                             <Canvas x:Name="DiagramaCanvas" Width="600" Height="620">
 
                                                 <!-- 0. BARRA SUPERIOR Y FORMAS MORADAS -->
@@ -334,8 +339,8 @@
                                     </Border>
 
                                     <!-- Panel lateral de partes seleccionadas -->
-                                    <Border Grid.Column="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6" Padding="10">
-                                        <DockPanel>
+                                    <Border Grid.Column="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6" Padding="10" MinHeight="260">
+                                        <DockPanel LastChildFill="True">
                                             <TextBlock DockPanel.Dock="Top" 
                                                        Text="Partes Seleccionadas" 
                                                        FontWeight="SemiBold" 

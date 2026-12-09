@@ -10,7 +10,7 @@
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Icon="/Resources/icono.ico"
-        Title="Inventario Maquinaria VERSION 1.13.8" Height="450" Width="800">
+        Title="Inventario Maquinaria VERSION 1.13.9" Height="450" Width="800">
     <Window.Resources>
         <converters:RolToVisibilityConverter x:Key="RolToVisibilityConverter"/>
     </Window.Resources>
@@ -241,7 +241,7 @@
                                     </MenuItem>
 
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CREACION DE NUEVA ORDEN DE COMPRA" Tag="OrdComp" Click="MenuItem_Click"/>
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="BUSCAR ORDENES DE COMPRA" Tag="" Click="MenuItem_Click"/>
+                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="BUSCAR ORDENES DE COMPRA" Tag="BuscOC" Click="MenuItem_Click"/>
 
                                 </ContextMenu>
                             </Button.ContextMenu>

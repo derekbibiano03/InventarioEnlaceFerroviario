@@ -220,6 +220,10 @@ namespace Inventario.Desktop.Views
                     case "VerHistServCab":
                         ContenedorPrincipal.Content = new HistorialServicioCabezalView();
                         textoPanel = "HISTORIAL DE SERVICIOS DE CABEZAL / CALZADORES";
+                        break;
+                    case "BuscOC":
+                        ContenedorPrincipal.Content = new BuscarOCView();
+                        textoPanel = "BUSCAR ORDENES DE COMPRAS";
                         break; 
                 }
                 txtPanel.Text = textoPanel;

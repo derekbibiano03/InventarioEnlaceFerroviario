@@ -20,6 +20,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ
         // Acción que MainWindow escuchará para cambiar a la vista de Orden de Compra
         public Action<string>? GenerarOCAction { get; set; }
         public ICommand GenerarOCCommand { get; }
+        public ICommand LIQUIDARCommand { get; }
 
         private bool _isResetting = false;
 
@@ -178,6 +179,8 @@ namespace Inventario.Desktop.ViewModels.AdqServ
             {
                 try
                 {
+                    _reqService.LiquidarRequisicionSinOCAsync(RequisicionSeleccionada.IdRequisicion);
+
                     MessageBox.Show("La requisición ha sido liquidada exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
                     RecargaBusqueda?.Invoke(this, EventArgs.Empty);
                     _onRecargarBusqueda?.Invoke();

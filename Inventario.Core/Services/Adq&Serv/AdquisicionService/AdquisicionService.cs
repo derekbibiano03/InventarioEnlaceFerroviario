@@ -310,6 +310,32 @@ namespace Inventario.Core.Services.Adq_Serv.AdquisicionService
 
                     if (requisicionDb != null)
                     {
+                        requisicionDb.Estatus = "EN ESPERA DE SER LIQUIDADA";
+                        await context.SaveChangesAsync();
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al liquidar la requisición: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<bool> LiquidarRequisicionSinOCAsync(string idRequisicion)
+        {
+            try
+            {
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var context = scope.ServiceProvider.GetRequiredService<InventarioContext>();
+                    var requisicionDb = await context.Requisiciones
+                        .FirstOrDefaultAsync(r => r.IdRequisicion == idRequisicion);
+
+                    if (requisicionDb != null)
+                    {
                         requisicionDb.Estatus = "LIQUIDADA";
                         await context.SaveChangesAsync();
                         return true;
@@ -403,6 +429,7 @@ namespace Inventario.Core.Services.Adq_Serv.AdquisicionService
                 var context = scope.ServiceProvider.GetRequiredService<InventarioContext>();
                 return await context.Requisiciones
                     .Where(r => r.Estatus != "FANTASMA")
+                    .OrderByDescending(r => r.FechaRequisicion)
                     .Include(r => r.IdSolicitanteNavigation)
                     .Include(r => r.IdUbicacionNavigation)
                     .Include(r => r.IdAtencionNavigation)

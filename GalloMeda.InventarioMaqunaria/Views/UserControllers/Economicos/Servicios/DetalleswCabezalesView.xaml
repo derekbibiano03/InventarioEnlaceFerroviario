@@ -145,26 +145,23 @@
                         <!-- Fila 1 -->
                         <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,16">
                             <TextBlock Text="Horas Multicalzadora:" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Text="{Binding Detalle.Horaskilometrosreales, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding Detalle.Horaskilometrosreales, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4"/>
                         </StackPanel>
 
                         <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,16">
                             <TextBlock Text="Ubicación:" Style="{StaticResource LabelStyle}"/>
-                            <ComboBox ItemsSource="{Binding Ubicaciones}"
-          DisplayMemberPath="NombreProyecto"
-          SelectedValuePath="IdUbicacion"
-          SelectedValue="{Binding Detalle.UbicacionRealizacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding Detalle.UbicacionRealizacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4"/>
                         </StackPanel>
 
                         <!-- Fila 2 -->
                         <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,16">
                             <TextBlock Text="Horas Cabezal:" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Text="{Binding Detalle.Horometrocabezal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding Detalle.Horometrocabezal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4"/>
                         </StackPanel>
 
                         <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,16">
                             <TextBlock Text="Costo de Servicio:" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Text="{Binding Detalle.Costos, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding Detalle.Costos, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4"/>
                         </StackPanel>
 
                         <!-- Fila 3: Diagrama Interactivo -->
@@ -402,23 +399,14 @@
                         <!-- Fila 4: Tipo de Vía -->
                         <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
                             <TextBlock Text="Tipo de Vía:" Style="{StaticResource LabelStyle}"/>
-                            <ComboBox SelectedValue="{Binding Detalle.TipoVia, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-          SelectedValuePath="Content">
-                                <ComboBoxItem Content="VIA NUEVA"/>
-                                <ComboBoxItem Content="VIA EN OPERACION; MANTENIMIENTO"/>
-                            </ComboBox>
+                            <TextBlock Text="{Binding Detalle.TipoVia, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4"/>
                         </StackPanel>
 
                         <!-- Fila 5: Anotaciones -->
                         <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
                             <TextBlock Text="Anotaciones / Observaciones:" Style="{StaticResource LabelStyle}"/>
-                            <TextBox Text="{Binding Detalle.Anotaciones, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-         Height="80"
-         AcceptsReturn="True"
-         TextWrapping="Wrap"
-         VerticalScrollBarVisibility="Auto"
-         VerticalContentAlignment="Top"
-         Padding="8"/>
+                            <TextBlock Text="{Binding Detalle.Anotaciones, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4"/>
+
                         </StackPanel>
 
                         <!-- Fila 6: Archivos Adjuntos -->

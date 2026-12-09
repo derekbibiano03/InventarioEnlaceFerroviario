@@ -23,8 +23,9 @@ namespace Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.Orden
             var logs = scope.ServiceProvider.GetRequiredService<LogsService>();
             var ubicaciones = scope.ServiceProvider.GetRequiredService<UbicacionProyeectoService>();
             var ocService = scope.ServiceProvider.GetRequiredService<OrdenCompraService>();
+            var scopeFactory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
 
-            var viewModel = new OrdenCompraViewModel(context, idRequisicion, adqService, logs, ubicaciones, ocService);
+            var viewModel = new OrdenCompraViewModel(context, idRequisicion, adqService, logs, ubicaciones, ocService, scopeFactory);
             viewModel.CargarDatosRequisicion();
             this.DataContext = viewModel;
 

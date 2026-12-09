@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.Requisiciones"
              mc:Ignorable="d" 
              xmlns:helpers="clr-namespace:Inventario.Desktop.Helpers"
-             xmlns:sys="clr-namespace:System;assembly=mscorlib" d:DesignWidth="950" Height="1049">
+             xmlns:sys="clr-namespace:System;assembly=mscorlib" d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <helpers:TipoRequisicionToEnabledConverter x:Key="TipoRequisicionConverter"/>
     </UserControl.Resources>
