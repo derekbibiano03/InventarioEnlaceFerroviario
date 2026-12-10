@@ -11,26 +11,36 @@ public partial class OrdenesCompra
     public string? IdRequisicion { get; set; }
 
     public int? IdUbicacion { get; set; }
-    [NotMapped]
-    public string Ubicacion { get; set; }
-
+    
     public int? IdProveedor { get; set; }
     [NotMapped]
     public string Proveedor { get; set; }
+    [NotMapped]
+    public string Ubicacion { get; set; }
+    [NotMapped]
+    public string? Estatus { get; set; }
+    [NotMapped]
+    public string? GradoPrioridad { get; set; }
+    [NotMapped]
+    public string? ArchivoReq { get; set; }
+
     public string? Empresa { get; set; }
 
     public string? NoCotizacion { get; set; }
 
     public string? ArchivoOrdenCompra { get; set; }
-    public string? ArchivoReq { get; set; }
-    public string? Estatus { get; set; }
-    public string? GradoPrioridad { get; set; }
+
+    
+
+    public string? IdDivisa { get; set; }
+    
 
     public int? Consecutivo { get; set; }
 
     public virtual ICollection<AdquisicionesDetalle> AdquisicionesDetalles { get; set; } = new List<AdquisicionesDetalle>();
 
     public virtual CatalogoProveedore? IdProveedorNavigation { get; set; }
+    public virtual CatalogoDivisa? IdDivisaNavigation { get; set; }
 
     public virtual Requisicione? IdRequisicionNavigation { get; set; }
 

@@ -36,6 +36,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         public ICommand GenerarExcelCommand { get; }
 
         public ObservableCollection<CatalogoProveedore> Proveedores { get; } = new();
+        public ObservableCollection<CatalogoDivisa> Divisas { get; } = new();
         public ObservableCollection<CatalogoUbicacionesProyecto> Ubicaciones { get; } = new();
         public ObservableCollection<MaterialesDto> Materiales { get; } = new();
         public ObservableCollection<DetalleRequisicion> Detalles { get; } = new();
@@ -44,6 +45,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         private readonly IServiceScopeFactory _scopeFactory;
 
         private readonly InventarioContext _contexto;
+        public readonly CatalogoDivisasService _divisasService;
         private readonly UbicacionProyeectoService _UbiService;
         private readonly CatalogoProveedoresService _CatProveedoresService;
         private readonly CatalogoMateriales _CatMaterialesService;
@@ -69,6 +71,19 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             {
                 _idUbicacionSeleccionado = value;
                 OnPropertyChanged();
+            }
+        }
+
+        private string _idDivisaSeleccionado;
+        public string IdDivisaSeleccionado
+        {
+            get => _idDivisaSeleccionado;
+            set
+            {
+                if (_idDivisaSeleccionado != value)
+                {
+                    _idDivisaSeleccionado = value;
+                    OnPropertyChanged();                }
             }
         }
 
@@ -273,11 +288,12 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
 
         public OrdenCompraViewModel(InventarioContext context, string idRequisicion,
                             AdquisicionService adqService, LogsService logs,
-                            UbicacionProyeectoService ubiService, OrdenCompraService ordenCompService,
+                            UbicacionProyeectoService ubiService, OrdenCompraService ordenCompService, CatalogoDivisasService catalogoDivisasService,
                             IServiceScopeFactory scopeFactory)
         {
             _contexto = context ?? throw new ArgumentNullException(nameof(context));
             _idRequisicion = idRequisicion;
+            _divisasService = catalogoDivisasService ?? throw new ArgumentNullException(nameof(catalogoDivisasService));
             _adqService = adqService ?? throw new ArgumentNullException(nameof(adqService));
             _ordenCompService = ordenCompService ?? throw new ArgumentNullException(nameof(ordenCompService));
             _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
@@ -326,19 +342,20 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(req.ArchivoReq))
-                {
-                    MessageBox.Show($"La requisición '{_idRequisicion}' no tiene un archivo Excel asociado (ArchivoReq vacío).", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
+                //if (string.IsNullOrWhiteSpace(req.ArchivoReq))
+                //{
+                //    MessageBox.Show($"La requisición '{_idRequisicion}' no tiene un archivo Excel asociado (ArchivoReq vacío).", "Aviso", MessageBoxButton.OK, MessageBoxImage.Warning);
+                //    return;
+
+                //}
 
                 string rutaLocal = _adqService.DescargarArchivoExcelTemporal(req.ArchivoReq);
                 CargarConceptosRequisicionDesdeExcel(rutaLocal);
 
-                if (ConceptosRequisicion.Count == 0)
-                {
-                    MessageBox.Show($"Se descargó '{req.ArchivoReq}', pero no se encontraron partidas debajo del encabezado de conceptos.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
+                //if (ConceptosRequisicion.Count == 0)
+                //{
+                //    MessageBox.Show($"Se descargó '{req.ArchivoReq}', pero no se encontraron partidas debajo del encabezado de conceptos.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Information);
+                //}
             }
             catch (Exception ex)
             {
@@ -439,6 +456,16 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                 foreach (var proveedor in datosproveedores)
                 {
                     Proveedores.Add(proveedor);
+                }
+            }
+
+            Divisas.Clear();
+            var datosDivisas = _divisasService.ObtenerDivisas();
+            if (datosDivisas != null)
+            {
+                foreach (var divisa in datosDivisas)
+                {
+                    Divisas.Add(divisa);
                 }
             }
 
@@ -574,7 +601,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     string folioDinamico = $"{EmpresaSeleccionada} - OC - {siguienteConsecutivo:D3} - {siglas} - {FechaActual:yyyy}";
                     var rangoTitulo = ws.Range("E1:G1");
                     rangoTitulo.Merge();
-                    rangoTitulo.FirstCell().Value = "REQUISICIÓN DE COMPRA";
+                    rangoTitulo.FirstCell().Value = "NO. ORDEN DE COMPRA";
                     rangoTitulo.FirstCell().Style.Font.Bold = true;
                     rangoTitulo.FirstCell().Style.Font.FontSize = 16;
                     rangoTitulo.FirstCell().Style.Font.FontColor = XLColor.FromHtml("#1F4E78");
@@ -668,6 +695,8 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     rangoConceptos.FirstCell().Style.Font.Bold = true;
                     rangoConceptos.FirstCell().Style.Font.FontColor = XLColor.FromHtml("#1F4E78");
 
+                    ws.Cell("E16").Value = "TIPO DE MONEDA: ";
+                    ws.Cell("F16").Value = IdDivisaSeleccionado;
                     string[] headers = { "Partida", "Cantidad", "Unidad", "Descripción", "Precio Unitario", "Importe" };
                     int headerRow = 17;
 
@@ -797,6 +826,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     noCotizacion: RefProveedor,
                     rutaArchivoLocal: rutaTemporal,
                     nombreArchivoRemoto: nombreArchivoRemoto,
+                    idDivisa: IdDivisaSeleccionado,
                     out string idOrdenCompraGenerada
                 );
 
@@ -822,7 +852,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     {
                         _adqService.LiquidarProcesoRequisicionAsync(IdRequisicionTexto);
                     }
-                    
+
                     MessageBox.Show("Orden de compra guardada en el servidor FTP y en la base de datos exitosamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }

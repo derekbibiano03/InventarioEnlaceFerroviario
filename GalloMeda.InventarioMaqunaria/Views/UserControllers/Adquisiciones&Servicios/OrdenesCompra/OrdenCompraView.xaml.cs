@@ -1,6 +1,7 @@
 ﻿using GalloMeda.InventarioMaqunaria;
 using Inventario.Core.Services.Adq_Serv.AdquisicionService;
 using Inventario.Core.Services.Adq_Serv.OrdenesCompra;
+using Inventario.Core.Services.Catalogos;
 using Inventario.Core.Services.Logs;
 using Inventario.Core.Services.UbicacionProyecto;
 using Inventario.Data.Models;
@@ -23,9 +24,10 @@ namespace Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.Orden
             var logs = scope.ServiceProvider.GetRequiredService<LogsService>();
             var ubicaciones = scope.ServiceProvider.GetRequiredService<UbicacionProyeectoService>();
             var ocService = scope.ServiceProvider.GetRequiredService<OrdenCompraService>();
+            var divisaService = scope.ServiceProvider.GetRequiredService<CatalogoDivisasService>();
             var scopeFactory = scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
 
-            var viewModel = new OrdenCompraViewModel(context, idRequisicion, adqService, logs, ubicaciones, ocService, scopeFactory);
+            var viewModel = new OrdenCompraViewModel(context, idRequisicion, adqService, logs, ubicaciones, ocService, divisaService, scopeFactory);
             viewModel.CargarDatosRequisicion();
             this.DataContext = viewModel;
 

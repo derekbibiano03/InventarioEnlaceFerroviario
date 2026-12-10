@@ -91,10 +91,13 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
         }
         public bool NuevaOrdenCompra(string idRequisicion, int idUbicacion, int idProveedor,
                      string empresa, string noCotizacion, string rutaArchivoLocal,
-                     string nombreArchivoRemoto, out string idOrdenCompraGenerada)
+                     string nombreArchivoRemoto, string idDivisa, out string idOrdenCompraGenerada)
         {
             if (string.IsNullOrWhiteSpace(empresa))
                 throw new ArgumentException("La empresa es obligatoria.", nameof(empresa));
+
+            if (string.IsNullOrWhiteSpace(idDivisa))
+                throw new ArgumentException("La empresa es obligatoria.", nameof(idDivisa));
 
             if (string.IsNullOrWhiteSpace(nombreArchivoRemoto))
                 throw new ArgumentException("El nombre del archivo remoto es obligatorio.", nameof(nombreArchivoRemoto));
@@ -122,7 +125,8 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
                         Empresa = empresa.Trim(),
                         NoCotizacion = noCotizacion,
                         ArchivoOrdenCompra = nombreArchivoRemoto,
-                        Estatus = "EN ESPERA DE SER ATENDIDA"
+                        Estatus = "EN ESPERA DE SER ATENDIDA",
+                        IdDivisa = idDivisa,
                     };
 
                     context.OrdenesCompras.Add(nuevaOrdenCompra);

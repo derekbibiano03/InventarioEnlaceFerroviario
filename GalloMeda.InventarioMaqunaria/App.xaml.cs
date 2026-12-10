@@ -4,6 +4,7 @@ using Inventario.Core.Services;
 using Inventario.Core.Services.Adq_Serv.AdquisicionService;
 using Inventario.Core.Services.Adq_Serv.OrdenesCompra;
 using Inventario.Core.Services.Auth;
+using Inventario.Core.Services.Catalogos;
 using Inventario.Core.Services.Economicos;
 using Inventario.Core.Services.Logs;
 using Inventario.Core.Services.UbicacionProyecto;
@@ -87,6 +88,7 @@ namespace GalloMeda.InventarioMaqunaria
                 serviceCollection.AddScoped<UsuariosService>(); 
                 serviceCollection.AddSingleton(configuration);
                 serviceCollection.AddScoped<EmailService>();
+                serviceCollection.AddScoped<CatalogoDivisasService>();
                 serviceCollection.Configure<FtpSettings>(configuration.GetSection("ConfiguracionFtp"));
                 serviceCollection.AddScoped<GestorArchivosService>();
                 serviceCollection.AddScoped<RealizarMovimientosService>();

@@ -25,6 +25,8 @@ public partial class InventarioContext : DbContext
 
     public virtual DbSet<CatalogoClasificacione> CatalogoClasificaciones { get; set; }
 
+    public virtual DbSet<CatalogoDivisa> CatalogoDivisas { get; set; }
+
     public virtual DbSet<CatalogoEconomico> CatalogoEconomicos { get; set; }
 
     public virtual DbSet<CatalogoEstatus> CatalogoEstatuses { get; set; }
@@ -102,8 +104,6 @@ public partial class InventarioContext : DbContext
             optionsBuilder.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString));
         }
     }
-
-    //reguladora, camionetas, enviar equipo samsara con mauricio e instalarlo (confirmar con el ingeniero bruno), .
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -196,6 +196,20 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.IdClasificacion)
                 .HasMaxLength(5)
                 .HasColumnName("id_clasificacion");
+            entity.Property(e => e.Descripcion)
+                .HasColumnType("text")
+                .HasColumnName("descripcion");
+        });
+
+        modelBuilder.Entity<CatalogoDivisa>(entity =>
+        {
+            entity.HasKey(e => e.IdDivisa).HasName("PRIMARY");
+
+            entity.ToTable("catalogo_divisas");
+
+            entity.Property(e => e.IdDivisa)
+                .HasMaxLength(3)
+                .HasColumnName("id_divisa");
             entity.Property(e => e.Descripcion)
                 .HasColumnType("text")
                 .HasColumnName("descripcion");
@@ -995,6 +1009,8 @@ public partial class InventarioContext : DbContext
                 .ToTable("ordenes_compra")
                 .UseCollation("utf8mb4_general_ci");
 
+            entity.HasIndex(e => e.IdDivisa, "fk_divisa_OC");
+
             entity.HasIndex(e => e.IdProveedor, "fk_proveedor_orden_compra");
 
             entity.HasIndex(e => e.IdRequisicion, "fk_requisicion_orden_compra");
@@ -1012,8 +1028,12 @@ public partial class InventarioContext : DbContext
                 .HasMaxLength(5)
                 .HasColumnName("empresa");
             entity.Property(e => e.Estatus)
-                .HasMaxLength(5)
+                .HasColumnType("text")
                 .HasColumnName("estatus");
+            entity.Property(e => e.IdDivisa)
+                .HasMaxLength(3)
+                .HasColumnName("id_divisa")
+                .UseCollation("utf8mb4_0900_ai_ci");
             entity.Property(e => e.IdProveedor).HasColumnName("id_proveedor");
             entity.Property(e => e.IdRequisicion)
                 .HasMaxLength(100)
@@ -1022,6 +1042,10 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.NoCotizacion)
                 .HasColumnType("text")
                 .HasColumnName("no_cotizacion");
+
+            entity.HasOne(d => d.IdDivisaNavigation).WithMany(p => p.OrdenesCompras)
+                .HasForeignKey(d => d.IdDivisa)
+                .HasConstraintName("fk_divisa_OC");
 
             entity.HasOne(d => d.IdProveedorNavigation).WithMany(p => p.OrdenesCompras)
                 .HasForeignKey(d => d.IdProveedor)
