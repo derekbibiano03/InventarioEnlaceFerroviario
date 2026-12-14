@@ -224,6 +224,10 @@ namespace Inventario.Desktop.Views
                     case "BuscOC":
                         ContenedorPrincipal.Content = new BuscarOCView();
                         textoPanel = "BUSCAR ORDENES DE COMPRAS";
+                        break;
+                    case "CatProve":
+                        ContenedorPrincipal.Content = new CatalogoProveedoresView();
+                        textoPanel = "CatalogoProveedores";
                         break; 
                 }
                 txtPanel.Text = textoPanel;

@@ -10,7 +10,7 @@
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Icon="/Resources/icono.ico"
-        Title="Inventario Maquinaria VERSION 1.14.2" Height="450" Width="800">
+        Title="Inventario Maquinaria VERSION 1.15.0" Height="450" Width="800">
     <Window.Resources>
         <converters:RolToVisibilityConverter x:Key="RolToVisibilityConverter"/>
     </Window.Resources>
@@ -144,14 +144,9 @@
                                                Margin="0,2"/>
                                         </MenuItem.Header>
                                     </MenuItem>
-
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE COMBUSTIBLES" Tag="CatCom" Click="MenuItem_Click"/>
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE TIPOS DE EQUIPOS" Tag="CatTipEq" Click="MenuItem_Click"/>
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE GRUPOS" Tag="CatGrp" Click="MenuItem_Click"/>
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE TIPOS DE ESTATUS" Tag="CatTiEs" Click="MenuItem_Click"/>
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE MARCAS" Tag="CatMarc" Click="MenuItem_Click" Visibility="{Binding PlacementTarget.DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-7}"/>
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE TIPOS DE ADQUISICIONES" Tag="CatAdqs" Click="MenuItem_Click"/>
-                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE TIPOS DE MATERIALES" Tag="CatMater" Click="MenuItem_Click"/>
+                                    <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE PROVEEDORES" Tag="CatProve" Click="MenuItem_Click" Visibility="{Binding PlacementTarget.DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-7}"/>
                                     <MenuItem Style="{StaticResource TextoResaltadoBarra}" Header="CATALOGO DE MATERIALES" Tag="CatMaterial" Click="MenuItem_Click"/>
 
 

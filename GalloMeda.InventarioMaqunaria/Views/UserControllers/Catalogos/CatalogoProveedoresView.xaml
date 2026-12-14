@@ -101,13 +101,6 @@
             <ColumnDefinition Width="320"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Barra Superior de Herramientas -->
-        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,15">
-            <Button Content="Limpiar Filtros" 
-                Command="{Binding LimpiarFiltrosCommand}" 
-                Style="{StaticResource BtnSecondary}"/>
-        </StackPanel>
-
         <!-- Contenedor del DataGrid -->
         <Border Grid.Row="1" Grid.Column="0" Background="White" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" Margin="0,0,16,0" Padding="8">
             <DataGrid ItemsSource="{Binding Proveedores}"
@@ -123,86 +116,88 @@
                       RowHeight="32"
                       AlternatingRowBackground="#F9F9F9">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Razón Social" Width="2*" Binding="{Binding RazonS}"/>
+                    <DataGridTextColumn Header="Razón Social" Width="2*" Binding="{Binding RazonSocial}"/>
                     <DataGridTextColumn Header="RFC" Width="*" Binding="{Binding Rfc}"/>
-                    <DataGridTextColumn Header="Teléfono" Width="Auto" Binding="{Binding NumeroT}"/>
-                    <DataGridTextColumn Header="Correo" Width="*" Binding="{Binding CorreoE}"/>
+                    <DataGridTextColumn Header="Teléfono" Width="Auto" Binding="{Binding NumeroTelefonico}"/>
+                    <DataGridTextColumn Header="Correo" Width="*" Binding="{Binding CorreoElectronico}"/>
                     <DataGridTextColumn Header="Contacto" Width="*" Binding="{Binding Contacto}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
 
         <!-- Panel Lateral de Registro de Grupo -->
-        <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" Padding="16" VerticalAlignment="Top">
-            <StackPanel Orientation="Vertical">
-                <TextBlock Text="Registrar Material" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+        <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16">
+                <StackPanel Orientation="Vertical">
+                    <TextBlock Text="Registrar Material" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
 
-                <TextBlock Text="Razon Social:" 
-                       FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding RazonS, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,12"/>
+                    <TextBlock Text="Razon Social:" 
+                   FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding RazonSocial, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,12"/>
 
-                <TextBlock Text="Numero Telefonico:" 
-                       FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding NumeroT, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Numero Telefonico:" 
+                   FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding NumeroT, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Correo Electronico:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding CorreoE, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Correo Electronico:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding CorreoE, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Calle:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Calle, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Calle:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Calle, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Numero:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Numero, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Numero:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Numero, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Colonia:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Colonia, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Colonia:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Colonia, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Codigo Postal:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding CodigoP, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Codigo Postal:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding CodigoP, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Ciudad:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Ciudad, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Ciudad:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Ciudad, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Estado:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Estado, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Estado:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Estado, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Pais:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Pais, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Pais:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Pais, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Rfc:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Rfc, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Rfc:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Rfc, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <TextBlock Text="Contacto:" 
-                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                <TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" 
-                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+                    <TextBlock Text="Contacto:" 
+                 FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" 
+                 Height="30" Padding="6,4" Margin="0,0,0,16"/>
 
-                <Button Content="Registrar Material" 
-                    Command="{Binding RegistrarProveedorCommand}" 
-                    Style="{StaticResource BtnPrimary}"
-                    Height="36"
-                    HorizontalAlignment="Stretch"/>
-            </StackPanel>
+                    <Button Content="Registrar Material" 
+                Command="{Binding RegistrarProveedorCommand}" 
+                Style="{StaticResource BtnPrimary}"
+                Height="36"
+                HorizontalAlignment="Stretch"/>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>
