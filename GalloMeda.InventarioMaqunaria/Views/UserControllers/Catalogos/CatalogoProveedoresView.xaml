@@ -1,0 +1,208 @@
+﻿<UserControl x:Class="Inventario.Desktop.Views.UserControllers.Catalogos.CatalogoProveedoresView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Inventario.Desktop.Views.UserControllers.Catalogos"
+             mc:Ignorable="d" 
+             xmlns:helpers="clr-namespace:Inventario.Desktop.Helpers"
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <helpers:UpperCaseConverter x:Key="UpperCaseConverter"/>
+
+        <!-- Palette / Variables de Estilo -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#1E88E5"/>
+        <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#1565C0"/>
+        <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#F4F6F8"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#212121"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#757575"/>
+        <SolidColorBrush x:Key="BorderColorBrush" Color="#E0E0E0"/>
+
+        <!-- Estilo Base para Botones Principales -->
+        <Style x:Key="BtnPrimary" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Estilo Base para Botones Secundarios -->
+        <Style x:Key="BtnSecondary" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
+            <Setter Property="Background" Value="#ECEFF1"/>
+            <Setter Property="Foreground" Value="#37474F"/>
+        </Style>
+
+        <!-- Template Reutilizable para Filtros Tipo Excel -->
+        <ControlTemplate x:Key="FiltroExcelComboBoxTemplate" TargetType="ComboBox">
+            <Grid>
+                <ToggleButton x:Name="ToggleButton" 
+                          BorderThickness="1" 
+                          Background="White" 
+                          BorderBrush="{StaticResource BorderColorBrush}" 
+                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" 
+                          ClickMode="Press" 
+                          Content="Filtrar ▾" 
+                          FontSize="11"
+                          Foreground="{StaticResource TextSecondaryBrush}"
+                          Height="22"
+                          Padding="4,0"/>
+
+                <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                    <Border Background="White" BorderBrush="{StaticResource BorderColorBrush}" BorderThickness="1" MinWidth="180" CornerRadius="4" Padding="8">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Color="#20000000"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="Buscar:" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox Height="24" Margin="0,0,0,6" Padding="4,2" FontSize="12"
+                                 Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Tag, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ItemTemplate="{Binding ItemTemplate, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+        </ControlTemplate>
+
+        <!-- Template para los CheckBox -->
+        <DataTemplate x:Key="ItemFiltroCheckBoxTemplate">
+            <CheckBox Content="{Binding Nombre}" 
+                  IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" 
+                  Margin="2,2" FontSize="11"/>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="520"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Barra Superior de Herramientas -->
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,15">
+            <Button Content="Limpiar Filtros" 
+                Command="{Binding LimpiarFiltrosCommand}" 
+                Style="{StaticResource BtnSecondary}"/>
+        </StackPanel>
+
+        <!-- Contenedor del DataGrid -->
+        <Border Grid.Row="1" Grid.Column="0" Background="White" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" Margin="0,0,16,0" Padding="8">
+            <DataGrid ItemsSource="{Binding Proveedores}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      Background="White"
+                      BorderThickness="0"
+                      RowHeight="32"
+                      AlternatingRowBackground="#F9F9F9">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Razón Social" Width="2*" Binding="{Binding RazonS}"/>
+                    <DataGridTextColumn Header="RFC" Width="*" Binding="{Binding Rfc}"/>
+                    <DataGridTextColumn Header="Teléfono" Width="Auto" Binding="{Binding NumeroT}"/>
+                    <DataGridTextColumn Header="Correo" Width="*" Binding="{Binding CorreoE}"/>
+                    <DataGridTextColumn Header="Contacto" Width="*" Binding="{Binding Contacto}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Panel Lateral de Registro de Grupo -->
+        <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource BorderColorBrush}" Padding="16" VerticalAlignment="Top">
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="Registrar Material" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
+
+                <TextBlock Text="Razon Social:" 
+                       FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding RazonS, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,12"/>
+
+                <TextBlock Text="Numero Telefonico:" 
+                       FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding NumeroT, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Correo Electronico:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding CorreoE, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Calle:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Calle, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Numero:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Numero, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Colonia:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Colonia, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Codigo Postal:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding CodigoP, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Ciudad:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Ciudad, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Estado:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Estado, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Pais:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Pais, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Rfc:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Rfc, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Contacto:" 
+                     FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                <TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" 
+                     Height="30" Padding="6,4" Margin="0,0,0,16"/>
+
+                <Button Content="Registrar Material" 
+                    Command="{Binding RegistrarProveedorCommand}" 
+                    Style="{StaticResource BtnPrimary}"
+                    Height="36"
+                    HorizontalAlignment="Stretch"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

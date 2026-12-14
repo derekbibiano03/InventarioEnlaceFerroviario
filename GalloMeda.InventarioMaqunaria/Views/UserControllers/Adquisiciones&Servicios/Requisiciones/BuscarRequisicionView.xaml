@@ -12,40 +12,41 @@
     <UserControl.Resources>
         <converters:RolToVisibilityConverter x:Key="RolToVisibilityConverter"/>
     </UserControl.Resources>
+
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Barra superior con botón para limpiar filtros -->
+        <!-- Barra superior -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
             <Button Content="Limpiar Filtros" 
                     Command="{Binding LimpiarFiltrosCommand}" 
                     Padding="10,5"/>
 
-            <Button Grid.Column="1" 
-        Content="Exportar a Excel" 
-        Command="{Binding ExportarExcelCommand}" Margin="20,0,0,0"/>
+            <Button Content="Exportar a Excel" 
+                    Command="{Binding ExportarExcelCommand}" 
+                    Margin="20,0,0,0"
+                    Padding="10,5"/>
         </StackPanel>
 
-        <DataGrid Grid.Row="1" Grid.Column="0"
-          ItemsSource="{Binding VistaRequisiciones}" 
-          SelectedItem="{Binding RequisicionSeleccionada, Mode=TwoWay}"
-          AutoGenerateColumns="False" 
-          CanUserAddRows="False" 
-          HeadersVisibility="Column"
-          GridLinesVisibility="Horizontal"
-          Background="White"
-          BorderBrush="#CCCCCC"
-          BorderThickness="1"
-          RowHeight="30"
-          AlternatingRowBackground="#F9F9F9">
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding VistaRequisiciones}" 
+                  SelectedItem="{Binding RequisicionSeleccionada, Mode=TwoWay}"
+                  AutoGenerateColumns="False" 
+                  CanUserAddRows="False" 
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Background="White"
+                  BorderBrush="#CCCCCC"
+                  BorderThickness="1"
+                  RowHeight="30"
+                  AlternatingRowBackground="#F9F9F9">
 
             <DataGrid.CellStyle>
                 <Style TargetType="DataGridCell">
                     <Style.Triggers>
-                        <!--  -->
                         <DataTrigger Binding="{Binding GradoPrioridad}" Value="URGENTE">
                             <Setter Property="Background" Value="#BA0000"/>
                             <Setter Property="Foreground" Value="#000000"/>
@@ -79,8 +80,7 @@
                         <DataTrigger Binding="{Binding Estatus}" Value="EN PROCESO DE SER LIQUIDADA">
                             <Setter Property="Background" Value="#66FFF3"/>
                             <Setter Property="Foreground" Value="#000000"/>
-                        </DataTrigger> 
-
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </DataGrid.CellStyle>
@@ -95,7 +95,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaIdReq, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-                                         ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroIdReqOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -124,7 +124,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaFecha, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-                                         ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroFechaOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -153,7 +153,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaEmpresa, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-                                         ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroEmpresaOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -182,7 +182,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaEstatus, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-                                         ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroEstatusOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -202,7 +202,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <!-- 5. Solicitante Visibility="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" -->
+                <!-- 5. Solicitante -->
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.Header>
                         <StackPanel Orientation="Horizontal">
@@ -211,7 +211,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaSolicitante, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-                                         ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroSolicitanteOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -231,6 +231,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
+                <!-- 6. Ubicacion -->
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.Header>
                         <StackPanel Orientation="Horizontal">
@@ -239,7 +240,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaUbicacion, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-                         ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroUbicacionOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -259,6 +260,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
+                <!-- 7. Economicos -->
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.Header>
                         <StackPanel Orientation="Horizontal">
@@ -267,7 +269,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaIdEconomico, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroIdEconomicoOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -287,6 +289,7 @@ ToolTip="Buscar..." Margin="0,0,0,5"/>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
+                <!-- 8. Atencion A -->
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.Header>
                         <StackPanel Orientation="Horizontal">
@@ -295,7 +298,7 @@ ToolTip="Buscar..." Margin="0,0,0,5"/>
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaAtencion, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}, UpdateSourceTrigger=PropertyChanged}" 
-ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroAtencionOpciones, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -315,40 +318,38 @@ ToolTip="Buscar..." Margin="0,0,0,5"/>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <!-- 7. Archivo Req. -->
+                <!-- 9. Archivo Req. -->
                 <DataGridTextColumn Header="Archivo Req." Width="Auto" Binding="{Binding ArchivoReq}" IsReadOnly="True"/>
 
-                <!-- 8. Acciones -->
+                <!-- 10. Acciones -->
                 <DataGridTemplateColumn Header="Acciones" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Button Content="Ver Excel" 
-                                    Command="{Binding DataContext.VerExcelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
-                                    Margin="5"/>
+                                        Command="{Binding DataContext.VerExcelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}"
+                                        Margin="5"/>
 
-
+                                <!-- Ajusta ConverterParameter=1-2-4 a 1-3 si ese botón solo aplica a roles 1 y 3 -->
                                 <Button Content="Liquidar sin orden de compra" 
-    Command="{Binding DataContext.LiquidarCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" 
-    Margin="5">
+                                        Command="{Binding DataContext.LiquidarCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" 
+                                        Margin="5">
                                     <Button.Style>
                                         <Style TargetType="Button">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
-                                                <!-- Estatus 1 -->
                                                 <MultiDataTrigger>
                                                     <MultiDataTrigger.Conditions>
                                                         <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
-                                                        <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" Value="Visible"/>
+                                                        <Condition Binding="{Binding DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=4-7}" Value="Visible"/>
                                                     </MultiDataTrigger.Conditions>
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </MultiDataTrigger>
 
-                                                <!-- Estatus 2 (ejemplo) -->
                                                 <MultiDataTrigger>
                                                     <MultiDataTrigger.Conditions>
                                                         <Condition Binding="{Binding Estatus}" Value="EN PROCESO DE SER LIQUIDADA"/>
-                                                        <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" Value="Visible"/>
+                                                        <Condition Binding="{Binding DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=4-7}" Value="Visible"/>
                                                     </MultiDataTrigger.Conditions>
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </MultiDataTrigger>
@@ -356,29 +357,26 @@ ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         </Style>
                                     </Button.Style>
                                 </Button>
-
 
                                 <Button Content="Liquidar" 
-                                    Command="{Binding DataContext.GenerarOCCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" 
-                                    Margin="5">
+                                        Command="{Binding DataContext.GenerarOCCommand, RelativeSource={RelativeSource AncestorType={x:Type local:BuscarRequisicionView}}}" 
+                                        Margin="5">
                                     <Button.Style>
                                         <Style TargetType="Button">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
-                                                <!-- Estatus 1 -->
                                                 <MultiDataTrigger>
                                                     <MultiDataTrigger.Conditions>
                                                         <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
-                                                        <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" Value="Visible"/>
+                                                        <Condition Binding="{Binding DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=4-7}" Value="Visible"/>
                                                     </MultiDataTrigger.Conditions>
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </MultiDataTrigger>
 
-                                                <!-- Estatus 2 (ejemplo) -->
                                                 <MultiDataTrigger>
                                                     <MultiDataTrigger.Conditions>
                                                         <Condition Binding="{Binding Estatus}" Value="EN PROCESO DE SER LIQUIDADA"/>
-                                                        <Condition Binding="{Binding IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=1-2-4}" Value="Visible"/>
+                                                        <Condition Binding="{Binding DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=4-7}" Value="Visible"/>
                                                     </MultiDataTrigger.Conditions>
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </MultiDataTrigger>
@@ -386,14 +384,11 @@ ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         </Style>
                                     </Button.Style>
                                 </Button>
-
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-
             </DataGrid.Columns>
-
         </DataGrid>
     </Grid>
 </UserControl>
