@@ -217,6 +217,13 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             set { _retencion = value; OnPropertyChanged(); }
         }
 
+        private int? _tax;
+        public int? Tax
+        {
+            get => _tax;
+            set { _tax = value; OnPropertyChanged(); }
+        }
+
         private string? _direccionCompletaEmpresa;
         public string? DireccionCompletaEmpresa
         {
@@ -732,7 +739,18 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     int filaPrecios = 39;
                     decimal retencionPorcentaje = Retencion ?? 0;
                     decimal montoRetencion = Math.Round(SubTotal * (retencionPorcentaje / 100m), 2, MidpointRounding.AwayFromZero);
-                    decimal iva = Math.Round(SubTotal * 0.16m, 2, MidpointRounding.AwayFromZero);
+
+                    decimal iva;
+                    if (!string.Equals(IdDivisaSeleccionado, "MXN", StringComparison.OrdinalIgnoreCase))
+                    {
+                        decimal taxPorcentaje = Tax ?? 0;
+                        iva = Math.Round(SubTotal * (taxPorcentaje / 100m), 2, MidpointRounding.AwayFromZero);
+                    }
+                    else
+                    {
+                        iva = Math.Round(SubTotal * 0.16m, 2, MidpointRounding.AwayFromZero);
+                    }
+
                     decimal total = SubTotal + iva - montoRetencion;
 
                     ws.Cell(filaPrecios, 5).Value = "SUBTOTAL: ";
