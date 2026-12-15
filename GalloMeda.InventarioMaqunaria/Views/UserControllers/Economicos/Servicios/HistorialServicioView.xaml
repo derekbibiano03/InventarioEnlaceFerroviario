@@ -308,7 +308,7 @@
                                             IsReadOnly="True"/>
 
                         <!-- Columna con la lectura del odómetro/horómetro -->
-                        <DataGridTextColumn Header="ODOMETRO REAL" 
+                        <DataGridTextColumn Header="HOROMETRO / ODOMETRO REAL" 
                                             Binding="{Binding Horaskilometrosreales}" 
                                             Width="130" 
                                             IsReadOnly="True"/>
