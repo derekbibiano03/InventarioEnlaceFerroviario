@@ -311,6 +311,32 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
             }
         }
 
+        public async Task<bool> LiquidarOCAsync(string idOrdenCompra)
+        {
+            try
+            {
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var context = scope.ServiceProvider.GetRequiredService<InventarioContext>();
+                    var ordenCompraDb = await context.OrdenesCompras
+                        .FirstOrDefaultAsync(r => r.IdOrdenCompra == idOrdenCompra);
+
+                    if (ordenCompraDb != null)
+                    {
+                        ordenCompraDb.Estatus = "LIQUIDADA";
+                        await context.SaveChangesAsync();
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al liquidar la requisición: {ex.Message}", ex);
+            }
+        }
+
 
         private void EliminarArchivoPorFtp(string nombreRemoto)
         {

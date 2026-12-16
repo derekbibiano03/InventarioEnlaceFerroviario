@@ -1,15 +1,16 @@
-﻿using Inventario.Core.Services.Adq_Serv.OrdenesCompra;
+﻿using Inventario.Core.DTOs.Requisicion;
+using Inventario.Core.Services.Adq_Serv.OrdenesCompra;
+using Inventario.Desktop.ViewModels.EconomicosViewModel.InfoEconomico;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
-using Microsoft.EntityFrameworkCore;
-using Inventario.Desktop.ViewModels.EconomicosViewModel.InfoEconomico;
-using System.IO;
 
 
 namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
@@ -27,6 +28,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         public ICommand DescargarExcelOCCommand { get; }
         public ICommand VerExcelReqCommand { get; }
         public ICommand DescargarExcelReqCommand { get; }
+        public ICommand LiquidarOCCommand { get; }
 
         private bool _isResetting = false;
 
@@ -55,6 +57,13 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             set { _ordenCompraSeleccionada = value; OnPropertyChanged(); }
         }
 
+        private Data.Models.OrdenesCompra? _ocSeleccionada;
+        public Data.Models.OrdenesCompra? OcSeleccionada
+        {
+            get => _ocSeleccionada;
+            set { _ocSeleccionada = value; OnPropertyChanged(); }
+        }
+
         private Dictionary<string, bool> _estadosUbicacion = new();
         private Dictionary<string, bool> _estadosEmpresa = new();
         private Dictionary<string, bool> _estadosIdRequisicion = new();
@@ -66,7 +75,8 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
         public ObservableCollection<OpcionFiltroCheckbox> FiltroEmpresaOpciones { get; set; } = new();
         public ObservableCollection<OpcionFiltroCheckbox> FiltroProveedorOpciones { get; set; } = new();
         public ObservableCollection<OpcionFiltroCheckbox> FiltroNoCotizacionOpciones { get; set; } = new();
-
+        public event EventHandler? RecargaBusqueda;
+        private readonly Action _onRecargarBusqueda;
         public string BusquedaUbicacion
         {
             get => _busquedaUbicacion;
@@ -97,12 +107,15 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             set { _busquedaNoCotizacion = value; OnPropertyChanged(); FiltrarListaCheckboxes(FiltroNoCotizacionOpciones, _busquedaNoCotizacion); }
         }
 
+        public Action<string>? RecargarOCAction { get; set; }
+
         private readonly OrdenCompraService _ocService;
         private readonly IServiceScopeFactory _scopeFactory;
 
         public BuscarOCViewModel(
             OrdenCompraService ocService,
-            IServiceScopeFactory scopeFactory)
+            IServiceScopeFactory scopeFactory,
+            Action? onRecargarBusqueda = null)
         {
             _ocService = ocService ?? throw new ArgumentNullException(nameof(ocService));
             _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
@@ -113,6 +126,8 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             VistaOC = CollectionViewSource.GetDefaultView(OrdenesCompra);
             VistaOC.Filter = FiltroEjecucion;
 
+            LiquidarOCCommand = new RelayCommand(async obj => await EjecutarLiquidarAsync(obj));
+
             VerExcelOCCommand = new RelayCommand(param => AbrirExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: false));
             DescargarExcelOCCommand = new RelayCommand(param => DescargarExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: false));
             VerExcelReqCommand = new RelayCommand(param => AbrirExcelFila(param as Data.Models.OrdenesCompra, esRequisicion: true));
@@ -120,6 +135,44 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             VerExcelCommand = VerExcelOCCommand;
 
             _ = CargarTodasOrdenesCompraAsync();
+        }
+
+        private async Task EjecutarLiquidarAsync(object? parametro)
+        {
+            var orden = parametro as Data.Models.OrdenesCompra
+                        ?? OrdenCompraSeleccionada
+                        ?? OcSeleccionada;
+
+            if (orden == null)
+            {
+                MessageBox.Show("Por favor seleccione una orden de compra para liquidar.",
+                                "Advertencia", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var resultado = MessageBox.Show($"¿Está seguro de liquidar la orden de compra {orden.IdOrdenCompra}?",
+                                            "Confirmación", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (resultado != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                await _ocService.LiquidarOCAsync(orden.IdOrdenCompra);
+
+                MessageBox.Show("La orden de compra ha sido liquidada exitosamente.",
+                                "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                await CargarTodasOrdenesCompraAsync();
+                RecargaBusqueda?.Invoke(this, EventArgs.Empty);
+                _onRecargarBusqueda?.Invoke();
+                RecargarOCAction?.Invoke(orden.IdOrdenCompra.ToString() ?? string.Empty);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ocurrió un error al liquidar: {ex.Message}",
+                                "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void AbrirExcelFila(Data.Models.OrdenesCompra? fila, bool esRequisicion)

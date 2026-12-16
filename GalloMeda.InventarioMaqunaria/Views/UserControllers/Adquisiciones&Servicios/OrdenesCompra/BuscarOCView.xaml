@@ -46,7 +46,6 @@
             <DataGrid.CellStyle>
                 <Style TargetType="DataGridCell">
                     <Style.Triggers>
-                        <!--  -->
                         <DataTrigger Binding="{Binding GradoPrioridad}" Value="URGENTE">
                             <Setter Property="Background" Value="#BA0000"/>
                             <Setter Property="Foreground" Value="#000000"/>
@@ -81,7 +80,6 @@
                             <Setter Property="Background" Value="#66FFF3"/>
                             <Setter Property="Foreground" Value="#000000"/>
                         </DataTrigger>
-
                     </Style.Triggers>
                 </Style>
             </DataGrid.CellStyle>
@@ -90,7 +88,6 @@
                 <!-- 1. No. Orden de Compra -->
                 <DataGridTextColumn Header="No. Orden Compra" Width="Auto" Binding="{Binding IdOrdenCompra}"/>
 
-                <!-- 2. No. Requisición -->
                 <!-- 2. No. Requisición (con filtro) -->
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.Header>
@@ -100,7 +97,7 @@
                                 <MenuItem Header="▼">
                                     <StackPanel Width="180" Margin="5">
                                         <TextBox Text="{Binding DataContext.BusquedaIdRequisicion, RelativeSource={RelativeSource AncestorType=DataGrid}, UpdateSourceTrigger=PropertyChanged}" 
-                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
+                                                 ToolTip="Buscar..." Margin="0,0,0,5"/>
                                         <ItemsControl ItemsSource="{Binding DataContext.FiltroIdRequisicionOpciones, RelativeSource={RelativeSource AncestorType=DataGrid}}" MaxHeight="150">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -236,29 +233,28 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <!-- 7. Archivo OC -->
                 <!-- 7. Archivo OC (Hipervínculo ver + descargar) -->
                 <DataGridTemplateColumn Header="Archivo OC" Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0">
                                 <TextBlock VerticalAlignment="Center">
-                    <Hyperlink Command="{Binding DataContext.VerExcelOCCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                               CommandParameter="{Binding}">
-                        <Run Text="{Binding ArchivoOrdenCompra, TargetNullValue='Sin archivo'}"/>
-                    </Hyperlink>
+                                    <Hyperlink Command="{Binding DataContext.VerExcelOCCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                               CommandParameter="{Binding}">
+                                        <Run Text="{Binding ArchivoOrdenCompra, TargetNullValue='Sin archivo'}"/>
+                                    </Hyperlink>
                                 </TextBlock>
                                 <Button Content="⬇"
-                        ToolTip="Descargar Excel de Orden de Compra"
-                        Command="{Binding DataContext.DescargarExcelOCCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                        CommandParameter="{Binding}"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Foreground="#1F4E78"
-                        FontWeight="Bold"
-                        Cursor="Hand"
-                        Margin="6,0,0,0"
-                        Padding="2,0"/>
+                                        ToolTip="Descargar Excel de Orden de Compra"
+                                        Command="{Binding DataContext.DescargarExcelOCCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="#1F4E78"
+                                        FontWeight="Bold"
+                                        Cursor="Hand"
+                                        Margin="6,0,0,0"
+                                        Padding="2,0"/>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -270,23 +266,66 @@
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0">
                                 <TextBlock VerticalAlignment="Center">
-                    <Hyperlink Command="{Binding DataContext.VerExcelReqCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                               CommandParameter="{Binding}">
-                        <Run Text="{Binding ArchivoReq, TargetNullValue='Sin archivo'}"/>
-                    </Hyperlink>
+                                    <Hyperlink Command="{Binding DataContext.VerExcelReqCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                               CommandParameter="{Binding}">
+                                        <Run Text="{Binding ArchivoReq, TargetNullValue='Sin archivo'}"/>
+                                    </Hyperlink>
                                 </TextBlock>
                                 <Button Content="⬇"
-                        ToolTip="Descargar Excel de Requisición"
-                        Command="{Binding DataContext.DescargarExcelReqCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                        CommandParameter="{Binding}"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        Foreground="#1F4E78"
-                        FontWeight="Bold"
-                        Cursor="Hand"
-                        Margin="6,0,0,0"
-                        Padding="2,0"/>
+                                        ToolTip="Descargar Excel de Requisición"
+                                        Command="{Binding DataContext.DescargarExcelReqCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Foreground="#1F4E78"
+                                        FontWeight="Bold"
+                                        Cursor="Hand"
+                                        Margin="6,0,0,0"
+                                        Padding="2,0"/>
                             </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 9. Acción Liquidar -->
+                <DataGridTemplateColumn Header="Acción" Width="Auto">
+                    <DataGridTemplateColumn.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="#000000"/>
+                        </Style>
+                    </DataGridTemplateColumn.CellStyle>
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Liquidar"
+                                    Command="{Binding DataContext.LiquidarOCCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    Padding="8,2"
+                                    Margin="5,0"
+                                    Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Estatus}" Value="EN ESPERA DE SER ATENDIDA"/>
+                                                    <Condition Binding="{Binding DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=7-8}" Value="Visible"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Estatus}" Value="EN PROCESO DE SER LIQUIDADA"/>
+                                                    <Condition Binding="{Binding DataContext.IdRolUsuario, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource RolToVisibilityConverter}, ConverterParameter=7-8}" Value="Visible"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

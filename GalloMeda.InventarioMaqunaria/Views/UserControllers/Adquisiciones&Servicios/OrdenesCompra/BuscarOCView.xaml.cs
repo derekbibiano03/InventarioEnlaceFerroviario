@@ -1,7 +1,7 @@
 ﻿using GalloMeda.InventarioMaqunaria;
 using Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra;
 using Microsoft.Extensions.DependencyInjection;
-using System;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.OrdenesCompra
@@ -11,15 +11,32 @@ namespace Inventario.Desktop.Views.UserControllers.Adquisiciones_Servicios.Orden
     /// </summary>
     public partial class BuscarOCView : UserControl
     {
+        private readonly IServiceScope? _scope;
+
         public BuscarOCView()
         {
             InitializeComponent();
 
-            var scope = App.ServiceProvider.CreateScope();
-            var viewModel = scope.ServiceProvider.GetRequiredService<BuscarOCViewModel>();
+            _scope = App.ServiceProvider.CreateScope();
+            var viewModel = _scope.ServiceProvider.GetRequiredService<BuscarOCViewModel>();
 
-            this.DataContext = viewModel;
-            this.Unloaded += (_, _) => scope.Dispose();
+            // Configuramos la acción de recarga de la vista (firma Action<string>)
+            viewModel.RecargarOCAction = _ =>
+            {
+                if (Parent is ContentControl parentControl)
+                {
+                    parentControl.Content = new BuscarOCView();
+                }
+            };
+
+            DataContext = viewModel;
+            Unloaded += OnUnloaded;
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            Unloaded -= OnUnloaded;
+            _scope?.Dispose();
         }
     }
 }
