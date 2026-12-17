@@ -778,6 +778,11 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             rangoUbi.FirstCell().Style.DateFormat.Format = "dd/MM/yyyy";
             rangoUbi.FirstCell().Style.Font.Italic = true;
 
+            var rangoRequi = ws.Range("E4:H4");
+            rangoRequi.Merge();
+            rangoRequi.FirstCell().Value = IdRequisicionTexto;
+            rangoRequi.FirstCell().Style.Font.Italic = true;
+
             var rangoInfo = ws.Range("A4:C4");
             rangoInfo.Merge();
             rangoInfo.FirstCell().Value = "INFORMACIÓN PROVEEDOR";
