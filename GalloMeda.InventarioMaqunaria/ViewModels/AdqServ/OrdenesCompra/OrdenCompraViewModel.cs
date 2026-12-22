@@ -81,7 +81,7 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
             }
         }
 
-        private string _idDivisaSeleccionado;
+        private string _idDivisaSeleccionado = string.Empty;
         public string IdDivisaSeleccionado
         {
             get => _idDivisaSeleccionado;
@@ -92,6 +92,26 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     _idDivisaSeleccionado = value;
                     OnPropertyChanged();                }
             }
+        }
+
+        private readonly record struct TotalesOrdenCompra(
+    decimal Subtotal,
+    decimal Iva,
+    decimal MontoRetencion,
+    decimal Total);
+
+        private TotalesOrdenCompra CalcularTotalesOC()
+        {
+            decimal subtotal = Detalles.Sum(d => d.PrecioUnitario * d.Cantidad);
+            decimal retencionPorcentaje = Retencion ?? 0;
+            decimal montoRetencion = Math.Round(subtotal * (retencionPorcentaje / 100m), 2, MidpointRounding.AwayFromZero);
+
+            decimal iva = !string.Equals(IdDivisaSeleccionado, "MXN", StringComparison.OrdinalIgnoreCase)
+                ? Math.Round(subtotal * ((Tax ?? 0) / 100m), 2, MidpointRounding.AwayFromZero)
+                : Math.Round(subtotal * 0.16m, 2, MidpointRounding.AwayFromZero);
+
+            decimal total = subtotal + iva - montoRetencion;
+            return new TotalesOrdenCompra(subtotal, iva, montoRetencion, total);
         }
 
         private string? _ubicacionSeleccionada;
@@ -577,14 +597,11 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                 string nombreArchivoRemoto = $"{folioDinamico}.xlsx";
                 string rutaTemporal = Path.Combine(Path.GetTempPath(), nombreArchivoRemoto);
 
-                // Dividir las partidas en bloques de máximo 28 por hoja
                 const int maxPartidasPorHoja = 28;
                 var bloquesPartidas = Detalles.Chunk(maxPartidasPorHoja).ToList();
 
-                // Subtotal general de todas las partidas de la OC para replicarlo en todas las hojas
                 decimal subTotalGeneral = Detalles.Sum(d => d.PrecioUnitario * d.Cantidad);
 
-                // Descargar firma una sola vez si aplica (evita repetir peticiones HTTP por cada hoja)
                 byte[]? firmaBytes = null;
                 if (!string.IsNullOrWhiteSpace(App.Session?.FirmaPath))
                 {
@@ -642,6 +659,8 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     workbook.SaveAs(rutaTemporal);
                 }
 
+                var totales = CalcularTotalesOC();
+
                 bool exito = _ordenCompService.NuevaOrdenCompra(
                     idRequisicion: IdRequisicionTexto,
                     idUbicacion: IdUbicacionSeleccionado,
@@ -651,7 +670,8 @@ namespace Inventario.Desktop.ViewModels.AdqServ.OrdenesCompra
                     rutaArchivoLocal: rutaTemporal,
                     nombreArchivoRemoto: nombreArchivoRemoto,
                     idDivisa: IdDivisaSeleccionado,
-                    out string idOrdenCompraGenerada
+                    out string idOrdenCompraGenerada,
+                    total: totales.Total
                 );
 
                 if (exito)

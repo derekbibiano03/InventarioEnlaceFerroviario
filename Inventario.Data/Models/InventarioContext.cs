@@ -1,8 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
 
 namespace Inventario.Data.Models;
 
@@ -75,6 +74,8 @@ public partial class InventarioContext : DbContext
 
     public virtual DbSet<OrdenesCompra> OrdenesCompras { get; set; }
 
+    public virtual DbSet<Pago> Pagos { get; set; }
+
     public virtual DbSet<ProveedorMaterial> ProveedorMaterials { get; set; }
 
     public virtual DbSet<Requisicione> Requisiciones { get; set; }
@@ -92,18 +93,8 @@ public partial class InventarioContext : DbContext
     public virtual DbSet<UsuariosRole> UsuariosRoles { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        if (!optionsBuilder.IsConfigured)
-        {
-            var configuration = new Microsoft.Extensions.Configuration.ConfigurationBuilder()
-                .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .Build();
-
-            var connectionString = configuration.GetConnectionString("InventarioConnection");
-            optionsBuilder.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString));
-        }
-    }
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseMySql("server=enlaceferroviario.com;port=3306;database=irvinglunap_inventarioPruebas;user=irvinglunap_admin_maestroPrueba;password=gYv)P(j^jyRosX+E", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.46-mysql"));
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -1042,6 +1033,9 @@ public partial class InventarioContext : DbContext
             entity.Property(e => e.NoCotizacion)
                 .HasColumnType("text")
                 .HasColumnName("no_cotizacion");
+            entity.Property(e => e.Total)
+                .HasPrecision(10)
+                .HasColumnName("total");
 
             entity.HasOne(d => d.IdDivisaNavigation).WithMany(p => p.OrdenesCompras)
                 .HasForeignKey(d => d.IdDivisa)
@@ -1058,6 +1052,47 @@ public partial class InventarioContext : DbContext
             entity.HasOne(d => d.IdUbicacionNavigation).WithMany(p => p.OrdenesCompras)
                 .HasForeignKey(d => d.IdUbicacion)
                 .HasConstraintName("fk_ubicacion_orden_compra");
+
+            entity.HasMany(d => d.IdPagos).WithMany(p => p.IdOrdenCompras)
+                .UsingEntity<Dictionary<string, object>>(
+                    "PagosOc",
+                    r => r.HasOne<Pago>().WithMany()
+                        .HasForeignKey("IdPago")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("fk_pago_oc"),
+                    l => l.HasOne<OrdenesCompra>().WithMany()
+                        .HasForeignKey("IdOrdenCompra")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("fk_oc_pago"),
+                    j =>
+                    {
+                        j.HasKey("IdOrdenCompra", "IdPago")
+                            .HasName("PRIMARY")
+                            .HasAnnotation("MySql:IndexPrefixLength", new[] { 0, 0 });
+                        j
+                            .ToTable("pagos_OC")
+                            .UseCollation("utf8mb4_general_ci");
+                        j.HasIndex(new[] { "IdPago" }, "fk_pago_oc");
+                        j.IndexerProperty<string>("IdOrdenCompra")
+                            .HasMaxLength(100)
+                            .HasColumnName("id_orden_compra");
+                        j.IndexerProperty<int>("IdPago").HasColumnName("id_pago");
+                    });
+        });
+
+        modelBuilder.Entity<Pago>(entity =>
+        {
+            entity.HasKey(e => e.IdPago).HasName("PRIMARY");
+
+            entity.ToTable("pagos");
+
+            entity.Property(e => e.IdPago).HasColumnName("id_pago");
+            entity.Property(e => e.Archivo)
+                .HasColumnType("text")
+                .HasColumnName("archivo");
+            entity.Property(e => e.Monto)
+                .HasPrecision(10)
+                .HasColumnName("monto");
         });
 
         modelBuilder.Entity<ProveedorMaterial>(entity =>

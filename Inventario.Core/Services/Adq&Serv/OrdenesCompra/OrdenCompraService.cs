@@ -91,7 +91,7 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
         }
         public bool NuevaOrdenCompra(string idRequisicion, int idUbicacion, int idProveedor,
                      string empresa, string noCotizacion, string rutaArchivoLocal,
-                     string nombreArchivoRemoto, string idDivisa, out string idOrdenCompraGenerada)
+                     string nombreArchivoRemoto, string idDivisa, out string idOrdenCompraGenerada, decimal total)
         {
             if (string.IsNullOrWhiteSpace(empresa))
                 throw new ArgumentException("La empresa es obligatoria.", nameof(empresa));
@@ -127,6 +127,7 @@ namespace Inventario.Core.Services.Adq_Serv.OrdenesCompra
                         ArchivoOrdenCompra = nombreArchivoRemoto,
                         Estatus = "EN ESPERA DE SER ATENDIDA",
                         IdDivisa = idDivisa,
+                        Total = total
                     };
 
                     context.OrdenesCompras.Add(nuevaOrdenCompra);
