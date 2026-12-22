@@ -9,11 +9,72 @@ namespace Inventario.Core.Services.Catalogos
     {
         private readonly InventarioContext _context;
 
-        public CatalogoMateriales(InventarioContext context) 
-        { 
+        public CatalogoMateriales(InventarioContext context)
+        {
             _context = context;
         }
 
+        private static string? NormalizarFk(string? valor) =>
+            string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
+
+        private static string? NormalizarTexto(string? valor, bool mayusculas = false)
+        {
+            if (string.IsNullOrWhiteSpace(valor))
+                return null;
+
+            string limpio = valor.Trim();
+            return mayusculas ? limpio.ToUpper() : limpio;
+        }
+
+        private void ValidarClavesForaneas(CatalogoMateriale material)
+        {
+            if (material.IdClasificacion is not null &&
+                !_context.CatalogoClasificaciones.Any(x => x.IdClasificacion == material.IdClasificacion))
+            {
+                throw new InvalidOperationException(
+                    $"La clasificación '{material.IdClasificacion}' no existe en el catálogo.");
+            }
+
+            if (material.IdSubclasificacion is not null &&
+                !_context.CatalogoSubclasificaciones.Any(x => x.IdSubclasificacion == material.IdSubclasificacion))
+            {
+                throw new InvalidOperationException(
+                    $"La subclasificación '{material.IdSubclasificacion}' no existe en el catálogo.");
+            }
+
+            if (material.IdGrupo is not null &&
+                !_context.CatalogoGrupos.Any(x => x.IdGrupo == material.IdGrupo))
+            {
+                throw new InvalidOperationException(
+                    $"El grupo '{material.IdGrupo}' no existe en el catálogo.");
+            }
+        }
+
+        private CatalogoMateriale ConstruirEntidad(
+            string descripcionCorta,
+            string descripcionCompleta,
+            string? noParte,
+            string? grupo,
+            string? clasificacion,
+            string? subclasificacion,
+            string? unidadMedida,
+            string? detalles)
+        {
+            var material = new CatalogoMateriale
+            {
+                DescripcionCorta = NormalizarTexto(descripcionCorta, mayusculas: true),
+                DescripcionLarga = NormalizarTexto(descripcionCompleta, mayusculas: true),
+                NoParte = NormalizarTexto(noParte, mayusculas: true),
+                IdGrupo = NormalizarFk(grupo),
+                IdClasificacion = NormalizarFk(clasificacion),
+                IdSubclasificacion = NormalizarFk(subclasificacion),
+                UnidadMedida = NormalizarTexto(unidadMedida, mayusculas: true),
+                Detalles = NormalizarTexto(detalles)
+            };
+
+            ValidarClavesForaneas(material);
+            return material;
+        }
 
         public List<MaterialesDto> ObtenerMaterialInfo()
         {
@@ -61,48 +122,55 @@ namespace Inventario.Core.Services.Catalogos
             return resultado;
         }
 
-        public CatalogoMateriale CrearMaterial(string descripcionCorta, string descripcionCompleta,
-                                       string NoParte, string Grupo, string Clasificacion,
-                                       string Subclasificacion, string UnidadMedida, string Detalles)
+        public CatalogoMateriale CrearMaterial(
+            string descripcionCorta,
+            string descripcionCompleta,
+            string NoParte,
+            string Grupo,
+            string Clasificacion,
+            string Subclasificacion,
+            string UnidadMedida,
+            string Detalles)
         {
-            var nuevoMaterial = new CatalogoMateriale
-            {
-                DescripcionCorta = descripcionCorta.ToUpper(),
-                DescripcionLarga = descripcionCompleta.ToUpper(),
-                NoParte = NoParte.ToUpper(),
-                IdGrupo = Grupo,
-                IdClasificacion = Clasificacion,
-                IdSubclasificacion = Subclasificacion,
-                UnidadMedida = UnidadMedida,
-                Detalles = Detalles
-            };
+            var nuevoMaterial = ConstruirEntidad(
+                descripcionCorta,
+                descripcionCompleta,
+                NoParte,
+                Grupo,
+                Clasificacion,
+                Subclasificacion,
+                UnidadMedida,
+                Detalles);
 
             _context.CatalogoMateriales.Add(nuevoMaterial);
             _context.SaveChanges();
             return nuevoMaterial;
         }
 
-        public bool NuevoMaterial(string descripcionCorta, string descripcionCompleta, 
-                                       string NoParte, string Grupo, string Clasificacion,
-                                       string Subclasificacion, string UnidadMedida, string Detalles)
+        public bool NuevoMaterial(
+            string descripcionCorta,
+            string descripcionCompleta,
+            string NoParte,
+            string Grupo,
+            string Clasificacion,
+            string Subclasificacion,
+            string UnidadMedida,
+            string Detalles)
         {
-            var nuevoMaterial = new CatalogoMateriale
-            {
-                DescripcionCorta = descripcionCorta.ToUpper(),
-                DescripcionLarga = descripcionCompleta.ToUpper(),
-                NoParte = NoParte.ToUpper(),
-                IdGrupo = Grupo,
-                IdClasificacion = Clasificacion,
-                IdSubclasificacion = Subclasificacion,
-                UnidadMedida = UnidadMedida,
-                Detalles = Detalles
-            };
+            var nuevoMaterial = ConstruirEntidad(
+                descripcionCorta,
+                descripcionCompleta,
+                NoParte,
+                Grupo,
+                Clasificacion,
+                Subclasificacion,
+                UnidadMedida,
+                Detalles);
 
             _context.CatalogoMateriales.Add(nuevoMaterial);
             _context.SaveChanges();
             return true;
         }
-
 
         public MaterialesDto? ObtenerMaterialPorId(int idMaterial)
         {
